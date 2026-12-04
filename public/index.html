@@ -239,6 +239,8 @@ input[type=text],input[type=email]{width:100%;font:inherit;padding:12px;border-r
   <p>Der KI-Check läuft im Browser und braucht kein Konto. Solange Sie keine Auswertung anfordern, werden Antworten und Texte weder gespeichert noch an uns übertragen.</p>
   <h2>Auswertung per E-Mail</h2>
   <p>Wenn Sie als Erziehungsberechtigte am Ende des KI-Checks Ihre E-Mail-Adresse angeben und einwilligen, speichern wir: den angegebenen Namen oder Spitznamen, die Altersgruppe, die gewählten Interessen, die Antworten und Texte aus dem Check, Ihre E-Mail-Adresse und den Zeitpunkt. Wir nutzen diese Angaben, um die Auswertung zu erstellen und Ihnen per E-Mail zu schicken. Bei der Auswertung kann uns ein KI-Werkzeug unterstützen; jede Auswertung wird von einem Menschen geprüft. Rechtsgrundlage ist Ihre Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). Die Daten liegen in einer Datenbank bei Cloudflare und werden nach 90 Tagen gelöscht. Sie können Ihre Einwilligung jederzeit widerrufen und die Löschung verlangen, formlos per E-Mail an <a href="mailto:thomas@tomorrowminds.de">thomas@tomorrowminds.de</a>.</p>
+  <h2>KI-Check im Workshop vor Ort</h2>
+  <p>Im Führerschein-Workshop machen die Kinder den KI-Check über einen QR-Code. Dabei speichern wir den Vornamen, die Altersgruppe, die gewählten Interessen, die Antworten und Texte aus dem Check und den Zeitpunkt, aber keine Kontaktdaten. Wir nutzen diese Angaben, um die Übungen im Workshop auf das Kind abzustimmen (Art. 6 Abs. 1 lit. b DSGVO). Die Daten liegen in einer Datenbank bei Cloudflare und werden nach 90 Tagen gelöscht, auf Wunsch sofort: formlos per E-Mail an <a href="mailto:thomas@tomorrowminds.de">thomas@tomorrowminds.de</a>.</p>
   <h2>Buchung und Kontakt per E-Mail</h2>
   <p>Wenn Sie uns schreiben oder buchen, verarbeiten wir Ihre Angaben, um die Anfrage zu beantworten und den Vertrag zu erfüllen (Art. 6 Abs. 1 lit. b DSGVO). Bitte senden Sie nur die Angaben, die für die Buchung nötig sind.</p>
   <h2>Gutscheine</h2>
@@ -264,6 +266,8 @@ const CFG = {
   tel: "0151 594 111 00"
 };
 const MALL = new URLSearchParams(location.search).get("mall") === "1";
+// Workshop-Modus (z. B. /w/playce → /?w=playce#check): nur Vorname, kein Eltern-Schritt, Ergebnis geht per Knopf an Thomas.
+const WS = ((new URLSearchParams(location.search).get("w") || "").toLowerCase().match(/^[a-z0-9-]{1,20}$/) || [""])[0];
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -271,7 +275,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;",
 /* ---------- Anonyme Zählung (nur Zahl pro Tag und Ereignis) ---------- */
 const sent = new Set();
 // Quelle aus der Adresse (z. B. ?q=meta-geschenk für eine Anzeige). Bleibt nur im Speicher dieser Seite, nichts wird auf dem Gerät abgelegt.
-const QUELLE = ((new URLSearchParams(location.search).get("q") || "").toLowerCase().match(/^[a-z0-9-]{1,20}$/) || [""])[0];
+const QUELLE = ((new URLSearchParams(location.search).get("q") || "").toLowerCase().match(/^[a-z0-9-]{1,20}$/) || [WS ? "workshop" : ""])[0];
 function track(ev) { if (sent.has(ev)) return; sent.add(ev); try { if (location.protocol.startsWith("http")) navigator.sendBeacon("/api/e", QUELLE ? ev + "@" + QUELLE : ev); } catch (e) {} }
 
 /* ---------- Router ---------- */
@@ -352,7 +356,7 @@ const ERF = [["nie", "Noch nie"], ["manchmal", "Ein paarmal"], ["oft", "Oft"]];
 const ARTEN = ["Etwas Selbstgemachtes", "Ein Spiel oder Rätsel", "Ein Ausflug oder eine Aktion"];
 const START = "Kiki, hilf mir bitte ";
 const EIGEN = [["idee", "Die Idee ist von mir, Kiki hilft beim Planen"], ["kiki", "Das meiste ist von Kiki"], ["ich", "Alles ist von mir"]];
-const fresh = () => ({ started: false, step: (MALL || elternGesehen) ? "about" : "eltern", name: "", alter: "", inter: [], frei: "", erf: "", i: 0, pick: null, shown: false, res: [], m: 0, art: "", idee: "", app: "", auftrag: "", antwort: "", falsch: [], eigen: "", bemerkt: [], mail: "", ok: false, sent: false, err: "" });
+const fresh = () => ({ started: false, step: (MALL || WS || elternGesehen) ? "about" : "eltern", name: "", alter: "", inter: [], frei: "", erf: "", i: 0, pick: null, shown: false, res: [], m: 0, art: "", idee: "", app: "", auftrag: "", antwort: "", falsch: [], eigen: "", bemerkt: [], mail: "", ok: false, sent: false, err: "" });
 let elternGesehen = false;
 let ci = fresh();
 const teaser = { pick: null };
@@ -409,7 +413,7 @@ function renderAbout() {
   box().innerHTML = `${bar(5, "Teil 1 von 3 · Über dich")}
     <div class="kiki mini">${SVG.zwinkert}</div>
     <h2>Hi, ich bin Kiki. Und du?</h2>
-    <label class="lbl" for="nm">Dein Name / Spitzname</label><input id="nm" type="text" maxlength="24" autocomplete="off" value="${esc(ci.name)}" placeholder="z. B. Flitzer">
+    <label class="lbl" for="nm">${WS ? "Dein Vorname" : "Dein Name / Spitzname"}</label><input id="nm" type="text" maxlength="24" autocomplete="off" value="${esc(ci.name)}" placeholder="${WS ? "" : "z. B. Flitzer"}">
     <p class="lbl">Wie alt bist du?</p>${choice(ALTER, ci.alter, "alter")}
     <p class="lbl">Was magst du? Such dir bis zu drei aus.</p>${choice(Object.entries(INTER).map(([k, v]) => [k, v.n]), ci.inter, "inter")}${ci.inter.includes("anderes") ? `<label class="lbl" for="fr">Was denn?</label><input id="fr" type="text" maxlength="40" autocomplete="off" value="${esc(ci.frei)}">` : ""}
     <p class="lbl">Hast du schon mal eine KI benutzt?</p>${choice(ERF, ci.erf, "erf")}
@@ -476,7 +480,10 @@ function renderResult() {
   const fallen = [["idee", "Daneben", `Ich habe einfach ${t.vor} vorgeschlagen und deine Idee „${esc(ci.app)}“ ignoriert.`]];
   if (!j) fallen.push(["fehler", "Quatsch erzählt", `„${esc(t.fehler)}“ stimmt nicht. ${esc(t.richtig)}`]);
   fallen.push(["daten", "Zu neugierig", "Ich habe nach Name, Adresse und Geburtstag gefragt. Das geht mich nichts an."]);
-  const form = ci.sent
+  const form = WS ? (ci.sent
+    ? `<div class="fb" role="status"><p><strong>Geschafft, ${esc(ci.name)}!</strong> Dein Ergebnis ist angekommen. Gleich geht's weiter mit deinem Führerschein.</p></div>`
+    : `<h3>Fast fertig!</h3><p>Hast du oben angetippt, was dir aufgefallen ist? Dann schick dein Ergebnis ab.</p>${ci.err ? `<p class="errp" role="alert">${esc(ci.err)}</p>` : ""}<div class="row"><button class="btn" id="send">Ergebnis abschicken</button></div>`)
+    : ci.sent
     ? `<div class="fb"><p><strong>Danke!</strong> Die Auswertung für ${esc(ci.name)} kommt innerhalb von 24 Stunden per E-Mail von Tomorrow Minds.</p></div>`
     : `<h3>Für deine Eltern</h3><p>Wir schauen uns deine Mission genau an. Deine Eltern bekommen innerhalb von 24 Stunden eine Auswertung mit deinem persönlichen Fahrplan für den KI-Führerschein.</p>
       <label class="lbl" for="em">E-Mail-Adresse der Eltern</label><input id="em" type="email" autocomplete="email" maxlength="120" value="${esc(ci.mail)}" placeholder="name@beispiel.de">
@@ -489,18 +496,18 @@ function renderResult() {
     <p>In der Blitzrunde hast du <strong>${good} von 4</strong> Wissensfragen erkannt.</p>
     <p class="small">Das sind erste Hinweise aus einem Spiel, kein Test. Der Check verleiht noch keinen Führerschein.</p>
     <hr>${form}
-    <div class="row">${MALL ? "" : `<a class="btn alt" href="#start-preise">So bekommst du deinen Führerschein</a>`}<button class="link" id="again">${MALL ? "Für das nächste Kind zurücksetzen" : "Check noch einmal machen"}</button></div>`;
+    <div class="row">${MALL || WS ? "" : `<a class="btn alt" href="#start-preise">So bekommst du deinen Führerschein</a>`}<button class="link" id="again">${MALL || WS ? "Für das nächste Kind zurücksetzen" : "Check noch einmal machen"}</button></div>`;
   $$("[data-bem]").forEach(b => b.onclick = () => { const k = b.dataset.bem; ci.bemerkt = ci.bemerkt.includes(k) ? ci.bemerkt.filter(x => x !== k) : ci.bemerkt.concat(k); keep(); renderResult(); });
   const keep = () => { const e = $("#em"), o = $("#ok"); if (e) ci.mail = e.value; if (o) ci.ok = o.checked; };
   $("#again").onclick = () => { resetCheck(); if (MALL) location.hash = "#start"; else render(); window.scrollTo(0, 0); };
   const s = $("#send"); if (s) s.onclick = async () => {
     keep(); ci.err = "";
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(ci.mail.trim())) ci.err = "Bitte eine gültige E-Mail-Adresse eingeben.";
+    if (WS) {} else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(ci.mail.trim())) ci.err = "Bitte eine gültige E-Mail-Adresse eingeben.";
     else if (!ci.ok) ci.err = "Bitte das Häkchen setzen, damit wir die Auswertung schicken dürfen.";
     if (ci.err) return renderResult();
     s.disabled = true; s.textContent = "Wird gesendet …";
     try {
-      const r = await fetch("/api/checkin", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: ci.name, alter: ci.alter, inter: ci.inter.map(k => k === "anderes" && ci.frei.trim() ? "anderes: " + ci.frei.trim() : k), erf: ci.erf, blitz: ci.res, art: ci.art, idee: ci.idee, app: ci.app, auftrag: ci.auftrag, antwort: ci.antwort, falsch: ci.falsch, eigen: ci.eigen, bemerkt: ci.bemerkt, mail: ci.mail.trim(), ok: true, mall: MALL }) });
+      const r = await fetch("/api/checkin", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: ci.name, alter: ci.alter, inter: ci.inter.map(k => k === "anderes" && ci.frei.trim() ? "anderes: " + ci.frei.trim() : k), erf: ci.erf, blitz: ci.res, art: ci.art, idee: ci.idee, app: ci.app, auftrag: ci.auftrag, antwort: ci.antwort, falsch: ci.falsch, eigen: ci.eigen, bemerkt: ci.bemerkt, mail: WS ? "" : ci.mail.trim(), ok: !WS, mall: MALL, workshop: WS || undefined }) });
       if (!r.ok) throw new Error();
       ci.sent = true; track("checkin_gesendet");
     } catch (e) { ci.err = "Das hat gerade nicht geklappt. Bitte versuch es gleich noch einmal."; }
@@ -593,6 +600,7 @@ async function gutscheinZeigen() {
 
 /* ---------- Mall-Modus ---------- */
 function mall() {
+  if (WS) document.body.classList.add("mall");
   if (!MALL) return;
   document.body.classList.add("mall");
   let t1, t2; const bar = $("#idle");
@@ -610,7 +618,8 @@ function startVerweil() {
   });
   plane();
 }
-document.addEventListener("DOMContentLoaded", () => { if (GCODE && !location.hash) history.replaceState(null, "", location.pathname + location.search + "#gutschein"); track(MALL ? "besuch_mall" : "besuch"); if (!MALL) startVerweil(); wireBuy(); mall(); renderTeaser(); show(); $$("[data-t]").forEach(e => e.addEventListener("click", () => track(e.dataset.t))); });
+document.addEventListener("DOMContentLoaded", () => { if (WS && !location.hash) history.replaceState(null, "", location.pathname + location.search + "#check");
+  if (GCODE && !location.hash) history.replaceState(null, "", location.pathname + location.search + "#gutschein"); track(MALL ? "besuch_mall" : "besuch"); if (!MALL) startVerweil(); wireBuy(); mall(); renderTeaser(); show(); $$("[data-t]").forEach(e => e.addEventListener("click", () => track(e.dataset.t))); });
 </script>
 </body>
 </html>

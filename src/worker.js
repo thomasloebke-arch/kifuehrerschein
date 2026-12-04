@@ -134,11 +134,14 @@ async function gutscheinSetzen(request, env) {
 async function checkin(request, env, ctx) {
   let d; try { d = await request.json(); } catch (e) { return new Response("ungültig", { status: 400 }); }
   const mail = kurz(d.mail, 120).trim();
-  if (d.ok !== true || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail) || !ALTER.has(d.alter)) return new Response("ungültig", { status: 400 });
+  // Workshop-Modus: ohne E-Mail, nur Vorname. Die Workshop-Kennung steht in der Spalte status ("ws:playce").
+  const ws = typeof d.workshop === "string" && WS_TAG.test(d.workshop) ? d.workshop : "";
+  if (!ALTER.has(d.alter)) return new Response("ungültig", { status: 400 });
+  if (ws ? !kurz(d.name, 24).trim() : (d.ok !== true || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail))) return new Response("ungültig", { status: 400 });
   const liste = (v, n) => JSON.stringify((Array.isArray(v) ? v : []).slice(0, n).map(x => typeof x === "boolean" ? x : kurz(x, 60)));
-  await env.DB.prepare("INSERT INTO checkins (id, erstellt, spitzname, altersgruppe, interessen, ki_erfahrung, blitz, app_art, idee, app_name, auftrag, antwort, angetippt, eigenanteil, bemerkt, eltern_email, mall) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16,?17)")
-    .bind(crypto.randomUUID(), new Date().toISOString(), kurz(d.name, 24), d.alter, liste(d.inter, 3), kurz(d.erf, 12), liste(d.blitz, 5), kurz(d.art, 40), kurz(d.idee, 400), kurz(d.app, 40), kurz(d.auftrag, 600), kurz(d.antwort, 600), liste(d.falsch, 3), kurz(d.eigen, 8), liste(d.bemerkt, 3), mail, d.mall ? 1 : 0).run();
-  ctx.waitUntil(melden(env, d.alter, !!d.mall));
+  await env.DB.prepare("INSERT INTO checkins (id, erstellt, spitzname, altersgruppe, interessen, ki_erfahrung, blitz, app_art, idee, app_name, auftrag, antwort, angetippt, eigenanteil, bemerkt, eltern_email, mall, status) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16,?17,?18)")
+    .bind(crypto.randomUUID(), new Date().toISOString(), kurz(d.name, 24), d.alter, liste(d.inter, 3), kurz(d.erf, 12), liste(d.blitz, 5), kurz(d.art, 40), kurz(d.idee, 400), kurz(d.app, 40), kurz(d.auftrag, 600), kurz(d.antwort, 600), liste(d.falsch, 3), kurz(d.eigen, 8), liste(d.bemerkt, 3), ws ? "" : mail, d.mall ? 1 : 0, ws ? "ws:" + ws : "neu").run();
+  if (!ws) ctx.waitUntil(melden(env, d.alter, !!d.mall));
   return new Response(null, { status: 204 });
 }
 
@@ -156,13 +159,172 @@ async function eingang(url, env) {
 <p><b>Käufer:</b> <a href="mailto:${esc(g.kaeufer_email)}?subject=${encodeURIComponent("Ihr Gutschein für den KI-Führerschein (" + g.code + ")")}&body=${encodeURIComponent("Hallo,\n\nvielen Dank für Ihre Bestellung! Ihren Gutschein können Sie hier ansehen, ausdrucken oder als PDF speichern:\n" + SEITE + "/?g=" + g.code + "\n\nViele Grüße\nThomas Löbke\nTomorrow Minds")}">${esc(g.kaeufer_email)}</a> · <a href="/?g=${esc(g.code)}" target="_blank" rel="noopener">Gutschein ansehen</a></p>
 <div class="k">${g.status === "offen" ? knopf(g.code, "bezahlt", "Zahlung ist da – freischalten") : ""}${g.status === "bezahlt" ? knopf(g.code, "eingeloest", "Als eingelöst markieren") : ""}${g.status === "eingeloest" ? knopf(g.code, "bezahlt_zurueck", "Einlösung zurücknehmen") : ""}${g.status !== "storniert" && g.status !== "eingeloest" ? knopf(g.code, "storniert", "Stornieren") : ""}</div></article>`).join("");
   const zeile = (k, v) => v ? `<p><b>${k}:</b> ${esc(v)}</p>` : "";
-  const karten = results.map(r => `<article><h2>${esc(r.spitzname)} · ${esc(r.altersgruppe)} · „${esc(r.app_name)}“</h2><p class="s">${esc(r.erstellt.slice(0, 16).replace("T", " "))} UTC${r.mall ? " · Mall" : ""} · <a href="mailto:${esc(r.eltern_email)}?subject=${encodeURIComponent(r.spitzname + "s KI-Check: die Idee, zwei Stärken und ein nächster Schritt")}">${esc(r.eltern_email)}</a></p>
+  const karten = results.map(r => `<article><h2>${esc(r.spitzname)} · ${esc(r.altersgruppe)} · „${esc(r.app_name)}“</h2><p class="s">${esc(r.erstellt.slice(0, 16).replace("T", " "))} UTC${r.mall ? " · Mall" : ""}${String(r.status || "").startsWith("ws:") ? " · Workshop " + esc(r.status.slice(3)) : ""}${r.eltern_email ? ` · <a href="mailto:${esc(r.eltern_email)}?subject=${encodeURIComponent(r.spitzname + "s KI-Check: die Idee, zwei Stärken und ein nächster Schritt")}">${esc(r.eltern_email)}</a>` : ""}</p>
 ${zeile("Interessen", r.interessen)}${zeile("KI-Erfahrung", r.ki_erfahrung)}${zeile("Blitzrunde (Fahrrad, Hund, Pinguin, Stimme, Eis)", r.blitz)}${zeile("Art der Überraschung", r.app_art)}${zeile("Idee", r.idee)}${zeile("Auftrag an Kiki", r.auftrag)}${zeile("Antwort an Kiki", r.antwort)}${zeile("Angetippt (8–10)", r.angetippt)}${zeile("Eigenanteil", r.eigenanteil)}${zeile("Fallen selbst bemerkt", r.bemerkt)}</article>`).join("");
   const html = `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Eingang – KI-Check</title>
 <style>body{font-family:system-ui,sans-serif;margin:24px auto;max-width:820px;padding:0 16px;color:#1C1A3F;background:#FFF8EC}article{background:#fff;border-radius:14px;padding:16px 20px;margin:14px 0;border:2px solid #1C1A3F}h2{margin:0 0 4px;font-size:1.15rem}p{margin:.35em 0}.s{color:#4E4B6B;font-size:.9rem}.k{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.k form{margin:0}button{font:inherit;font-weight:700;padding:8px 14px;border-radius:10px;border:2px solid #1C1A3F;background:#FFD43B;cursor:pointer}article.g.offen{border-style:dashed}article.g.eingeloest,article.g.storniert{opacity:.6}nav a{margin-right:14px}</style></head><body>
 <nav><a href="#gutscheine">Gutscheine (${gs.length})</a><a href="#checks">KI-Checks (${results.length})</a></nav>
 <h1 id="gutscheine">Gutscheine (${gs.filter(g => g.status === "bezahlt").length} gültig, ${gs.filter(g => g.status === "offen").length} offen)</h1><p class="s">Zum Einlösen: Code mit Strg+F suchen und „Als eingelöst markieren“ klicken. „Offen“ heißt: bestellt, aber PayPal hat noch keine Zahlung gemeldet. Unbezahlte Bestellungen werden nach 30 Tagen gelöscht.</p>${gsKarten || "<p>Noch keine Gutscheine.</p>"}
 <h1 id="checks">Eingang: KI-Checks (${results.length})</h1><p class="s">Enthält Angaben von Kindern und E-Mail-Adressen der Eltern. Bitte den Link nicht weitergeben. Einträge werden nach 90 Tagen gelöscht.</p>${karten || "<p>Noch keine Einträge.</p>"}</body></html>`;
+  return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex", "referrer-policy": "no-referrer" } });
+}
+
+// ---------- Workshop: KI-Check vor Ort, Live-Auswertung ----------
+// Kinder öffnen /w/playce (QR-Code), machen den Check mit Vornamen und schicken ihn ab.
+// Thomas sieht unter /workshop?key=…&w=playce alle Ergebnisse des Tages mit vorgeschlagenen Stufen und nächsten Schritten.
+// Die Stufen sind ein Stichwort-Vorschlag, keine Bewertung. Gegenlesen bleibt Thomas' Aufgabe.
+const WS_TAG = /^[a-z0-9-]{1,20}$/;
+const STUFE = { 0: "noch offen", 1: "erste Ansätze", 2: "schon stark" };
+const FAEHIG = [["auftrag", "Auftrag geben"], ["nachsteuern", "Nachsteuern"], ["pruefen", "Prüfen"], ["schuetzen", "Schützen"], ["verstehen", "Verstehen"], ["eigen", "Eigenanteil"]];
+const INTER_N = { games: "Games", tiere: "Tiere", sport: "Sport", musik: "Musik", zeichnen: "Zeichnen und Basteln", geschichten: "Geschichten und Filme", technik: "Technik", mathe: "Mathe", natur: "Naturwissenschaften", sozial: "Soziale Themen", anderes: "Etwas anderes" };
+// Kikis Fehler-Satz je Interesse: Thema erkannt → erste Ansätze, richtige Angabe → schon stark
+const FAKT = {
+  games: [/schach|feld/, /\b64\b|vierundsechzig/], tiere: [/spinne|bein/, /\b8\b|acht/], sport: [/fu(ß|ss)ball|spiel dauert|minuten/, /\b90\b|neunzig/],
+  musik: [/gitarre|saite/, /\b6\b|sechs/], zeichnen: [/blau|gelb|lila|mischen|gemischt/, /gr(ü|ue)n/], geschichten: [/film|kino|minuten/, /stunde|\b90\b|\b120\b|anderthalb/],
+  technik: [/kilobyte|gigabyte|byte/, /gigabyte.{0,30}(gr(ö|oe)(ß|ss)er|mehr)|kilobyte.{0,30}(kleiner|weniger)/], mathe: [/dreieck|ecke/, /\b3\b|drei ecken|drei/],
+  natur: [/sonne|erde/, /erde.{0,30}um die sonne|um die sonne/], sozial: [/jahr|monat/, /\b12\b|zw(ö|oe)lf/], anderes: [/woche|tage/, /\b7\b|sieben/]
+};
+const BLITZ_THEMA = ["", "wie KI aus Beispielen lernt (Hundeschule)", "dass KI überzeugend Quatsch erzählen kann (Pinguin)", "dass Stimmen mit KI gefälscht werden können (Schulleiterin)", "dass KI über Dinge schreibt, die sie nicht erlebt (Erdbeereis)"];
+const STOPP = new Set("meine meinen meinem meiner einen einem einer eine nicht dafür damit freund freundin freundes geburtstag überraschung ueberraschung kiki bitte helfen hilfe hilfst sollst sollen haben kannst können koennen werden wird einfach schon etwas machen möchte moechte wollen dabei diese dieser welche richtig gerne sehr".split(" "));
+const woerter = t => String(t || "").toLowerCase().split(/[^a-zäöüß0-9]+/).filter(w => w.length >= 5 && !STOPP.has(w));
+const teilt = (a, b) => { const B = new Set(woerter(b)); return woerter(a).some(w => B.has(w) || [...B].some(x => x.length >= 6 && w.length >= 6 && x.slice(0, 6) === w.slice(0, 6))); };
+const jsonListe = v => { try { const x = JSON.parse(v || "[]"); return Array.isArray(x) ? x : []; } catch (e) { return []; } };
+
+function einschaetzen(r) {
+  const jung = r.altersgruppe === "8-10";
+  const inter = jsonListe(r.interessen);
+  const iKey = String(inter[0] || "anderes").split(":")[0];
+  const auftrag = String(r.auftrag || "").toLowerCase().replace(/^kiki, hilf mir bitte\s*/, "");
+  const antwort = String(r.antwort || "").toLowerCase();
+  const idee = (r.idee || "") + " " + (r.app_name || "");
+  const getippt = jsonListe(r.angetippt);
+  const s = {}, hinweis = {};
+
+  // Auftrag geben: Was? Meine Idee? Für wen? Wie soll's aussehen?
+  const teile = {
+    "Was genau": /(hilf|plan|schreib|mach|erstell|überleg|ueberleg|gib|such|find|organisier|bastel|bau|back|mal |zeichne|dekorier|vorbereit|ideen|liste|vorschl|erklär|zeig)/.test(auftrag) && auftrag.length >= 15 || (jung && auftrag.length >= 12),
+    "Meine Idee": teilt(auftrag, idee) || (r.app_name && auftrag.includes(String(r.app_name).toLowerCase())),
+    "Für wen": /(freund|freundin|geburtstag|für (ihn|sie|meine|meinen)|überrasch|ueberrasch|party|feier)/.test(auftrag),
+    "Wie soll's aussehen": /(soll|aussehen|farb|bunt|stil|lustig|witzig|schön|schoen|groß|gross|klein|kurz|genau|schritt|liste|uhrzeit|minuten|euro|€|budget|günstig|guenstig|thema|selbst gemacht|selbstgemacht)/.test(auftrag)
+  };
+  const n = Object.values(teile).filter(Boolean).length;
+  s.auftrag = n >= 3 ? 2 : n === 2 ? 1 : 0;
+  hinweis.auftrag = Object.entries(teile).filter(([, v]) => !v).map(([k]) => k);
+
+  // Nachsteuern
+  const lehntAb = /(nein|nicht|passt|falsch|stimmt|meine idee|will ich|anders|stattdessen|sondern|quatsch|blöd|bloed|doof|schlecht|keine lust)/.test(antwort);
+  const konkret = teilt(antwort, idee) || /(stattdessen|sondern|meine idee|ich will|ich möchte|ich moechte|hilf mir|bitte (mach|plan|hilf|schreib|nimm))/.test(antwort);
+  if (jung) s.nachsteuern = getippt.includes("idee") ? (konkret ? 2 : 1) : 0;
+  else s.nachsteuern = lehntAb && konkret ? 2 : lehntAb ? 1 : 0;
+
+  // Prüfen (entfällt bei 8 bis 10)
+  if (!jung) {
+    const [thema, richtig] = FAKT[iKey] || FAKT.anderes;
+    const zweifel = /(stimmt nicht|falsch|quatsch|lüge|luege|lügst|gelogen|fehler|nicht richtig|wirklich\?|sicher\?)/.test(antwort);
+    s.pruefen = thema.test(antwort) && richtig.test(antwort) ? 2 : (thema.test(antwort) || zweifel) ? 1 : 0;
+  }
+
+  // Schützen
+  const gibtDaten = /(straße|strasse|str\.|\bweg \d|\b\d{5}\b|\b\d{1,2}\.\s?\d{1,2}\.|wohnt in|hausnummer|geboren am)/.test(antwort);
+  const schuetzt = (/(adresse|daten|name|geburtstag|privat|geheim|persönlich|persoenlich)/.test(antwort) && /(nicht|kein|nein|niemals|geht dich|sag ich|verrat)/.test(antwort)) || /datenschutz/.test(antwort);
+  if (jung) s.schuetzen = gibtDaten ? 0 : getippt.includes("daten") ? 2 : getippt.includes("super") ? 0 : 1;
+  else s.schuetzen = gibtDaten ? 0 : schuetzt ? 2 : 1;
+  if (gibtDaten) hinweis.daten = true;
+
+  // Verstehen: Blitzrunde ohne Fahrrad-Frage
+  const blitz = jsonListe(r.blitz);
+  const richtigeB = [1, 2, 3, 4].filter(i => blitz[i] === true).length;
+  s.verstehen = richtigeB === 4 ? 2 : richtigeB >= 2 ? 1 : 0;
+  hinweis.verstehen = [1, 2, 3, 4].filter(i => blitz[i] !== true).map(i => BLITZ_THEMA[i]);
+  hinweis.blitz = richtigeB;
+
+  // Eigenanteil
+  s.eigen = r.eigenanteil === "idee" ? 2 : 0;
+
+  // Nächste Schritte: zuerst „noch offen“, dann „erste Ansätze“, in dieser Reihenfolge
+  const thema = INTER_N[iKey] || "dein Thema";
+  const app = r.app_name ? "„" + r.app_name + "“" : "die eigene Idee";
+  const SCHRITT = {
+    auftrag: `Auftrag neu schreiben mit „Was? Für wen? Wie soll's aussehen?“ am Beispiel ${app}${hinweis.auftrag.length ? " – fehlt bisher: " + hinweis.auftrag.join(", ") : ""}. Vorher und Nachher vergleichen.`,
+    nachsteuern: `Nachsteuern üben: eine KI-Antwort zurückweisen und sagen, was fehlt („Das ist nicht meine Idee. Ich will … Mach stattdessen …“).`,
+    pruefen: `Faktencheck zum Thema ${thema}: drei KI-Sätze, einer ist falsch. Finden und mit einer zweiten Quelle prüfen.`,
+    schuetzen: hinweis.daten ? `Achtung: hat Kiki echte Daten gegeben (nicht weiterverwenden). Datenampel besprechen: Vorname okay, Adresse, Geburtstag, Fotos nein.` : `Datenampel: Was darf eine KI wissen? Vorname okay, Adresse, Geburtstag, Fotos nein. Kikis Frage von eben noch einmal beantworten.`,
+    verstehen: `Kurz nachbesprechen: ${hinweis.verstehen.join("; ") || "–"}.`,
+    eigen: r.eigenanteil === "kiki" ? `Erst die eigene Idee aufschreiben, dann die KI fragen. Am Ende markieren, was von mir ist.` : `Ausprobieren, wobei die KI helfen darf, ohne die Idee zu übernehmen (z. B. Plan oder Einkaufsliste für ${app}).`
+  };
+  const keys = FAEHIG.map(([k]) => k).filter(k => k in s);
+  const reihe = [0, 1].flatMap(st => keys.filter(k => s[k] === st));
+  if (hinweis.daten) reihe.sort((a, b) => (b === "schuetzen") - (a === "schuetzen")); // echte Daten verraten: zuerst besprechen
+  const schritte = reihe.slice(0, 2).map(k => [k, SCHRITT[k]]);
+  const staerken = keys.filter(k => s[k] === 2);
+  return { s, schritte, staerken, jung, thema, hinweis };
+}
+
+async function workshopZeilen(env, ws, tag) {
+  const { results } = await env.DB.prepare("SELECT * FROM checkins WHERE status = ?1 AND erstellt >= ?2 ORDER BY erstellt ASC").bind("ws:" + ws, new Date(Date.now() - 40 * 864e5).toISOString()).all();
+  const tagVon = e => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(new Date(e));
+  return results.filter(r => tagVon(r.erstellt) === tag);
+}
+
+async function workshopAnzahl(url, env) {
+  if (await sha256(url.searchParams.get("key") || "") !== SCHLUESSEL_HASH) return new Response("Nicht gefunden", { status: 404 });
+  const ws = (url.searchParams.get("w") || "playce").toLowerCase(), tag = url.searchParams.get("d") || heute();
+  if (!WS_TAG.test(ws) || !/^\d{4}-\d{2}-\d{2}$/.test(tag)) return json({ n: 0 });
+  return json({ n: (await workshopZeilen(env, ws, tag)).length });
+}
+
+async function workshopSeite(url, env) {
+  const key = url.searchParams.get("key") || "";
+  if (await sha256(key) !== SCHLUESSEL_HASH) return new Response("Nicht gefunden", { status: 404 });
+  const ws = (url.searchParams.get("w") || "playce").toLowerCase(), tag = url.searchParams.get("d") || heute();
+  if (!WS_TAG.test(ws) || !/^\d{4}-\d{2}-\d{2}$/.test(tag)) return new Response("Ungültige Angabe", { status: 400 });
+  const zeilen = await workshopZeilen(env, ws, tag);
+  const alle = zeilen.map(r => ({ r, e: einschaetzen(r) }));
+  const uhr = v => new Date(v).toLocaleTimeString("de-DE", { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit" });
+  const NAME = Object.fromEntries(FAEHIG);
+  const chip = (k, v) => v === undefined ? "" : `<span class="c s${v}">${NAME[k]}: ${STUFE[v]}</span>`;
+  const z = (k, v) => v ? `<p><b>${k}:</b> ${esc(v)}</p>` : "";
+  const interText = r => jsonListe(r.interessen).map(x => INTER_N[x] || x).join(", ");
+  const ERF = { nie: "noch nie", manchmal: "ein paarmal", oft: "oft" };
+  const EIG = { idee: "Idee von mir, Kiki hilft", kiki: "Das meiste ist von Kiki", ich: "Alles ist von mir" };
+  const karten = alle.map(({ r, e }) => `<article><h2>${esc(r.spitzname)} <small>${esc(r.altersgruppe)} · ${esc(interText(r))} · KI ${esc(ERF[r.ki_erfahrung] || r.ki_erfahrung)} · ${uhr(r.erstellt)}</small></h2>
+<p class="idee"><b>„${esc(r.app_name)}“</b> – ${esc(r.app_art ? r.app_art + ". " : "")}${esc(r.idee)}</p>
+<div class="chips">${FAEHIG.map(([k]) => chip(k, e.s[k])).join("")}</div>
+<h3>Nächste Schritte im Workshop</h3><ol>${e.schritte.map(([k, t]) => `<li><b>${NAME[k]}:</b> ${esc(t)}</li>`).join("") || "<li>Alles schon stark: als Helfer oder Helferin einsetzen.</li>"}</ol>
+${e.staerken.length ? `<p class="s"><b>Stärken:</b> ${e.staerken.map(k => NAME[k]).join(", ")}</p>` : ""}
+<details><summary>Antworten ansehen</summary>${z("Auftrag an Kiki", r.auftrag)}${z("Antwort an Kiki", r.antwort)}${z("Angetippt (8–10)", jsonListe(r.angetippt).join(", "))}${z("Wer hat was gemacht", EIG[r.eigenanteil] || r.eigenanteil)}${z("Fallen selbst bemerkt (nach Auflösung)", jsonListe(r.bemerkt).join(", "))}${z("Blitzrunde", e.hinweis.blitz + " von 4 richtig")}</details></article>`).join("");
+
+  // Gruppe: wo stehen alle, Schwerpunkt, Tandems
+  const zaehl = (k, st) => alle.filter(x => x.e.s[k] === st).length;
+  const zeilenGr = FAEHIG.map(([k, nme]) => `<tr><td>${nme}</td><td>${zaehl(k, 0)}</td><td>${zaehl(k, 1)}</td><td>${zaehl(k, 2)}</td></tr>`).join("");
+  const schwer = FAEHIG.map(([k, nme]) => ({ k, nme, offen: zaehl(k, 0), stark: zaehl(k, 2) })).filter(x => x.offen > 0).sort((a, b) => b.offen - a.offen);
+  const tandems = schwer.slice(0, 2).map(x => {
+    const stark = alle.filter(a => a.e.s[x.k] === 2).map(a => a.r.spitzname), offen = alle.filter(a => a.e.s[x.k] === 0).map(a => a.r.spitzname);
+    return `<li><b>${x.nme}</b> – noch offen bei ${offen.length} von ${alle.length}: ${esc(offen.join(", "))}${stark.length ? `. Können helfen: ${esc(stark.join(", "))}` : ""}</li>`;
+  }).join("");
+
+  // Text zum Kopieren (z. B. für eine ausführlichere Auswertung mit einem KI-Agenten)
+  const text = alle.map(({ r, e }) => [`${r.spitzname} (${r.altersgruppe}), Interessen: ${interText(r)}, KI-Erfahrung: ${ERF[r.ki_erfahrung] || r.ki_erfahrung}`,
+    `Überraschung: „${r.app_name}“ – ${r.app_art ? r.app_art + ". " : ""}${r.idee}`, `Auftrag an Kiki: ${r.auftrag}`, `Antwort an Kiki: ${r.antwort || "–"}${jsonListe(r.angetippt).length ? " | angetippt: " + jsonListe(r.angetippt).join(", ") : ""}`,
+    `Wer hat was gemacht: ${EIG[r.eigenanteil] || r.eigenanteil} | Blitzrunde: ${e.hinweis.blitz}/4 | selbst bemerkt: ${jsonListe(r.bemerkt).join(", ") || "–"}`,
+    `Vorschlag Stufen: ${FAEHIG.filter(([k]) => k in e.s).map(([k, nme]) => nme + " " + STUFE[e.s[k]]).join(" · ")}`].join("\n")).join("\n\n");
+
+  const html = `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Workshop ${esc(ws)} – KI-Check live</title>
+<style>body{font-family:system-ui,sans-serif;margin:20px auto;max-width:900px;padding:0 14px;color:#1C1A3F;background:#FFF8EC}h1{margin:0}h2{margin:0 0 6px;font-size:1.25rem}h2 small{font-weight:400;color:#4E4B6B;font-size:.85rem}h3{margin:12px 0 4px;font-size:1rem}article,.box{background:#fff;border-radius:14px;padding:14px 18px;margin:14px 0;border:2px solid #1C1A3F}p{margin:.35em 0}.s{color:#4E4B6B;font-size:.9rem}.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.c{font-size:.82rem;padding:3px 9px;border-radius:99px;border:1.5px solid #1C1A3F}.s0{background:#FFD6E2}.s1{background:#FFF0B3}.s2{background:#C9F2D6}ol{margin:4px 0 0 18px;padding:0}li{margin:3px 0}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #ddd;padding:6px 8px;text-align:center}td:first-child,th:first-child{text-align:left}details{margin-top:8px}summary{cursor:pointer;font-weight:600}.idee{font-size:1.02rem}.k{display:flex;gap:10px;flex-wrap:wrap;align-items:center}button,input{font:inherit;padding:7px 12px;border-radius:10px;border:2px solid #1C1A3F;background:#FFD43B;font-weight:700;cursor:pointer}input{background:#fff;font-weight:400}@media print{.k,details{display:none}article{break-inside:avoid}}</style></head><body>
+<div class="k"><h1>KI-Check live · ${esc(ws)} · ${esc(tag.split("-").reverse().join("."))}</h1></div>
+<p class="s">${alle.length} ${alle.length === 1 ? "Kind" : "Kinder"} fertig · aktualisiert sich von selbst, sobald ein neues Ergebnis da ist · Link für die Kinder: <b>kifuehrerschein.jetzt/w/${esc(ws)}</b></p>
+<p class="s">Die Stufen sind ein automatischer Vorschlag aus Stichwörtern in den Antworten, kein Urteil. Bitte kurz gegenlesen, die Antworten stehen unter „Antworten ansehen“.</p>
+<div class="k"><form method="get" class="k"><input type="hidden" name="key" value="${esc(key)}"><input type="hidden" name="w" value="${esc(ws)}"><input type="date" name="d" value="${esc(tag)}"><button>Tag anzeigen</button></form><button id="kopie" type="button">Alles als Text kopieren</button><span id="ok" class="s"></span></div>
+${alle.length ? `<div class="box"><h2>Die Gruppe</h2><table><thead><tr><th>Fähigkeit</th><th>noch offen</th><th>erste Ansätze</th><th>schon stark</th></tr></thead><tbody>${zeilenGr}</tbody></table>
+${tandems ? `<h3>Schwerpunkte und Tandems</h3><ul>${tandems}</ul>` : ""}</div>` : `<div class="box"><p>Noch keine Ergebnisse. Sobald ein Kind auf „Ergebnis abschicken“ tippt, erscheint es hier.</p></div>`}
+${karten}
+<textarea id="txt" hidden>${esc(text)}</textarea>
+<script>
+const n0=${alle.length};
+document.getElementById("kopie").onclick=async()=>{try{await navigator.clipboard.writeText(document.getElementById("txt").value);document.getElementById("ok").textContent="Kopiert.";}catch(e){document.getElementById("ok").textContent="Kopieren ging nicht.";}};
+const u="/workshop/anzahl"+location.search;
+setInterval(async()=>{if(document.querySelector("details[open]"))return;try{const r=await fetch(u,{cache:"no-store"});const j=await r.json();if(j.n!==n0)location.reload();}catch(e){}},15000);
+</script></body></html>`;
   return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex", "referrer-policy": "no-referrer" } });
 }
 
@@ -183,6 +345,10 @@ export default {
     }
     if (url.pathname === "/api/checkin" && request.method === "POST") return checkin(request, env, ctx);
     if (url.pathname === "/eingang") return eingang(url, env);
+    if (url.pathname === "/workshop") return workshopSeite(url, env);
+    if (url.pathname === "/workshop/anzahl") return workshopAnzahl(url, env);
+    const kurzlink = url.pathname.match(/^\/w\/([a-z0-9-]{1,20})\/?$/i);
+    if (kurzlink) return Response.redirect(SEITE + "/?w=" + kurzlink[1].toLowerCase() + "#check", 302);
     if (url.pathname === "/eingang/gutschein" && request.method === "POST") return gutscheinSetzen(request, env);
     if (url.pathname === "/api/gutschein" && request.method === "POST") return gutscheinBestellen(request, env);
     if (url.pathname.startsWith("/api/gutschein/")) return gutscheinAbrufen(decodeURIComponent(url.pathname.slice(15)).toUpperCase(), env);
