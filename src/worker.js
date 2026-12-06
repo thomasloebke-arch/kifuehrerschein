@@ -320,7 +320,8 @@ async function workshopSeite(url, env) {
   const interText = r => jsonListe(r.interessen).map(x => INTER_N[x] || x).join(", ");
   const ERF = { nie: "noch nie", manchmal: "ein paarmal", oft: "oft" };
   const EIG = { idee: "Idee von mir, Kiki hilft", kiki: "Das meiste ist von Kiki", ich: "Alles ist von mir" };
-  const karten = alle.map(({ r, e }) => `<article><h2>${esc(r.spitzname)} <small>${esc(r.altersgruppe)} · ${esc(interText(r))} · KI ${esc(ERF[r.ki_erfahrung] || r.ki_erfahrung)} · ${uhr(r.erstellt)}</small></h2>
+  const blattLink = id => `/workshop/blatt?key=${encodeURIComponent(key)}&w=${encodeURIComponent(ws)}&d=${tag}${id ? "&id=" + id : ""}`;
+  const karten = alle.map(({ r, e }) => `<article><h2>${esc(r.spitzname)} <small>${esc(r.altersgruppe)} · ${esc(interText(r))} · KI ${esc(ERF[r.ki_erfahrung] || r.ki_erfahrung)} · ${uhr(r.erstellt)}</small> <a class="tools pdf" href="${esc(blattLink(r.id))}" target="_blank">Ergebnisblatt (PDF)</a></h2>
 <p class="idee"><b>„${esc(r.app_name)}“</b> – ${esc(r.app_art ? r.app_art + ". " : "")}${esc(r.idee)}</p>
 <div class="chips">${FAEHIG.map(([k]) => chip(k, e.s[k])).join("")}</div>
 <h3>Nächste Schritte im Workshop</h3><ol>${e.schritte.map(([k, t]) => `<li><b>${NAME[k]}:</b> ${esc(t)}</li>`).join("") || "<li>Alles schon stark: als Helfer oder Helferin einsetzen.</li>"}</ol>
@@ -345,11 +346,11 @@ ${(() => { const u = (r.uebungen || []).find(x => x.nr === 1); if (!u) return `<
     `Vorschlag Stufen: ${FAEHIG.filter(([k]) => k in e.s).map(([k, nme]) => nme + " " + STUFE[e.s[k]]).join(" · ")}`].join("\n")).join("\n\n");
 
   const html = `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Workshop ${esc(ws)} – KI-Check live</title>
-<style>body{font-family:system-ui,sans-serif;margin:20px auto;max-width:900px;padding:0 14px;color:#1C1A3F;background:#FFF8EC}h1{margin:0}h2{margin:0 0 6px;font-size:1.25rem}h2 small{font-weight:400;color:#4E4B6B;font-size:.85rem}h3{margin:12px 0 4px;font-size:1rem}article,.box{background:#fff;border-radius:14px;padding:14px 18px;margin:14px 0;border:2px solid #1C1A3F}p{margin:.35em 0}.s{color:#4E4B6B;font-size:.9rem}.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.c{font-size:.82rem;padding:3px 9px;border-radius:99px;border:1.5px solid #1C1A3F}.s0{background:#FFD6E2}.s1{background:#FFF0B3}.s2{background:#C9F2D6}ol{margin:4px 0 0 18px;padding:0}li{margin:3px 0}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #ddd;padding:6px 8px;text-align:center}td:first-child,th:first-child{text-align:left}details{margin-top:8px}summary{cursor:pointer;font-weight:600}.idee{font-size:1.02rem}.ue{background:#EAF5FF;border-radius:10px;padding:8px 12px;margin-top:8px}.k{display:flex;gap:10px;flex-wrap:wrap;align-items:center}button,input{font:inherit;padding:7px 12px;border-radius:10px;border:2px solid #1C1A3F;background:#FFD43B;font-weight:700;cursor:pointer}input{background:#fff;font-weight:400}@media print{.k,details{display:none}article{break-inside:avoid}}</style></head><body>
+<style>body{font-family:system-ui,sans-serif;margin:20px auto;max-width:900px;padding:0 14px;color:#1C1A3F;background:#FFF8EC}h1{margin:0}h2{margin:0 0 6px;font-size:1.25rem}h2 small{font-weight:400;color:#4E4B6B;font-size:.85rem}h3{margin:12px 0 4px;font-size:1rem}article,.box{background:#fff;border-radius:14px;padding:14px 18px;margin:14px 0;border:2px solid #1C1A3F}p{margin:.35em 0}.s{color:#4E4B6B;font-size:.9rem}.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.c{font-size:.82rem;padding:3px 9px;border-radius:99px;border:1.5px solid #1C1A3F}.s0{background:#FFD6E2}.s1{background:#FFF0B3}.s2{background:#C9F2D6}ol{margin:4px 0 0 18px;padding:0}li{margin:3px 0}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #ddd;padding:6px 8px;text-align:center}td:first-child,th:first-child{text-align:left}details{margin-top:8px}summary{cursor:pointer;font-weight:600}.idee{font-size:1.02rem}.ue{background:#EAF5FF;border-radius:10px;padding:8px 12px;margin-top:8px}.k{display:flex;gap:10px;flex-wrap:wrap;align-items:center}button,input{font:inherit;padding:7px 12px;border-radius:10px;border:2px solid #1C1A3F;background:#FFD43B;font-weight:700;cursor:pointer}input{background:#fff;font-weight:400}.pdf{font-size:.85rem;font-weight:600;margin-left:6px;color:#B3124D}.btnl{font-weight:700;padding:7px 12px;border-radius:10px;border:2px solid #1C1A3F;background:#fff;color:#1C1A3F;text-decoration:none}@media print{body{background:#fff}.k form,.k button,.k .btnl,#ok,.tools,details{display:none}article,.box{break-inside:avoid}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body>
 <div class="k"><h1>KI-Check live · ${esc(ws)} · ${esc(tag.split("-").reverse().join("."))}</h1></div>
 <p class="s">${alle.length} ${alle.length === 1 ? "Kind" : "Kinder"} fertig · aktualisiert sich von selbst, sobald ein neues Ergebnis da ist · Link für die Kinder: <b>kifuehrerschein.jetzt/w/${esc(ws)}</b></p>
 <p class="s">Die Stufen sind ein automatischer Vorschlag aus Stichwörtern in den Antworten, kein Urteil. Bitte kurz gegenlesen, die Antworten stehen unter „Antworten ansehen“.</p>
-<div class="k"><form method="get" class="k"><input type="hidden" name="key" value="${esc(key)}"><input type="hidden" name="w" value="${esc(ws)}"><input type="date" name="d" value="${esc(tag)}"><button>Tag anzeigen</button></form><button id="kopie" type="button">Alles als Text kopieren</button><span id="ok" class="s"></span></div>
+<div class="k"><form method="get" class="k"><input type="hidden" name="key" value="${esc(key)}"><input type="hidden" name="w" value="${esc(ws)}"><input type="date" name="d" value="${esc(tag)}"><button>Tag anzeigen</button></form><button id="kopie" type="button">Alles als Text kopieren</button>${alle.length ? `<button type="button" onclick="print()">Übersicht als PDF</button><a class="btnl" href="${esc(blattLink(""))}" target="_blank">Alle Ergebnisblätter (PDF)</a>` : ""}<span id="ok" class="s"></span></div>
 ${alle.length ? `<div class="box"><h2>Die Gruppe</h2><table><thead><tr><th>Fähigkeit</th><th>noch offen</th><th>erste Ansätze</th><th>schon stark</th></tr></thead><tbody>${zeilenGr}</tbody></table>
 <p class="s" style="margin-top:10px"><b>Übungsstunde 1:</b> ${alle.filter(x => (x.r.uebungen || []).some(u => u.nr === 1)).length} von ${alle.length} geschafft</p>
 ${tandems ? `<h3>Schwerpunkte und Tandems</h3><ul>${tandems}</ul>` : ""}</div>` : `<div class="box"><p>Noch keine Ergebnisse. Sobald ein Kind auf „Ergebnis abschicken“ tippt, erscheint es hier.</p></div>`}
@@ -361,6 +362,85 @@ document.getElementById("kopie").onclick=async()=>{try{await navigator.clipboard
 const u="/workshop/anzahl"+location.search;
 setInterval(async()=>{if(document.querySelector("details[open]"))return;try{const r=await fetch(u,{cache:"no-store"});const j=await r.json();if(j.n!==n0)location.reload();}catch(e){}},15000);
 </script></body></html>`;
+  return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex", "referrer-policy": "no-referrer" } });
+}
+
+// ---------- Ergebnisblatt für die Eltern (Drucken / Als PDF sichern) ----------
+// /workshop/blatt?key=…&w=playce&d=JJJJ-MM-TT[&id=…]: ein Blatt je Kind, ohne id alle Kinder des Tages (je eine Seite).
+// Stufen und nächste Schritte sind vor dem Drucken im Browser änderbar (wird nicht gespeichert).
+const KIKI_SVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-22.0 -20.0 124.0 126.0\" role=\"img\" aria-label=\"Super-Kiki\"><g transform=\"rotate(-4 40 98)\"><path fill=\"#FF3D7F\" d=\"M22 22L-20 44L-6 50L-18 68L20 58Z\"/><path d=\"M42 50L60 4\" stroke=\"#3FA9FF\" stroke-width=\"22\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M42 52L66 90\" stroke=\"#3FA9FF\" stroke-width=\"22\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M30 16V84\" stroke=\"#3FA9FF\" stroke-width=\"28\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path fill=\"#3FA9FF\" d=\"M48.00 4.00A12.00 12.00 0 1 0 72.00 4.00A12.00 12.00 0 1 0 48.00 4.00Z\"/><path fill=\"#1C1A3F\" d=\"M22.50 22.00H37.50A6.50 6.50 0 0 1 44.00 28.50V28.50A6.50 6.50 0 0 1 37.50 35.00H22.50A6.50 6.50 0 0 1 16.00 28.50V28.50A6.50 6.50 0 0 1 22.50 22.00Z\"/><path fill=\"#FFFFFF\" d=\"M23.70 26.00H24.80A2.70 2.70 0 0 1 27.50 28.70V28.80A2.70 2.70 0 0 1 24.80 31.50H23.70A2.70 2.70 0 0 1 21.00 28.80V28.70A2.70 2.70 0 0 1 23.70 26.00Z\"/><path fill=\"#FFFFFF\" d=\"M35.20 26.00H36.30A2.70 2.70 0 0 1 39.00 28.70V28.80A2.70 2.70 0 0 1 36.30 31.50H35.20A2.70 2.70 0 0 1 32.50 28.80V28.70A2.70 2.70 0 0 1 35.20 26.00Z\"/><path fill=\"#1C1A3F\" d=\"M22 41H39A8.5 8 0 0 1 22 41Z\"/><path fill=\"#FFD43B\" d=\"M33 53L23 67H29.5L26 78L38 62H31.5Z\"/></g></svg>";
+const F_ELTERN = {
+  auftrag: "Gibt der KI klare Aufträge: Was? Für wen? Wie soll's aussehen?",
+  nachsteuern: "Sagt der KI, wenn etwas nicht passt, und lässt es ändern",
+  pruefen: "Merkt, wenn die KI etwas Falsches behauptet",
+  schuetzen: "Gibt keine persönlichen Daten preis",
+  verstehen: "Weiß, wie KI funktioniert und wo sie sich irrt",
+  eigen: "Behält die eigene Idee und nutzt KI als Helfer"
+};
+function elternSchritt(k, r, e) {
+  if (k === "auftrag") return `Aufträge an die KI mit „Was? Für wen? Wie soll's aussehen?“ formulieren${e.hinweis.auftrag.length ? " (bisher fehlte: " + e.hinweis.auftrag.join(", ") + ")" : ""}.`;
+  if (k === "nachsteuern") return "Üben, eine unpassende Antwort der KI zurückzuweisen und zu sagen, was fehlt und was sie ändern soll.";
+  if (k === "pruefen") return "Wichtige Aussagen der KI mit einer zweiten Quelle nachprüfen, zum Beispiel einem Buch oder einer Kinderseite.";
+  if (k === "schuetzen") return e.hinweis.daten ? "Bitte zu Hause besprechen: Im Check wurden der KI persönliche Daten genannt. Name, Adresse, Geburtstag und Fotos gehören in keine KI." : "Die Datenampel festigen: Name, Adresse, Geburtstag und Fotos gehören in keine KI, auch nicht die von Freunden.";
+  if (k === "verstehen") return "Gemeinsam besprechen, " + (e.hinweis.verstehen.map(t => t.replace(/\s*\([^)]*\)/, "")).join("; ") || "wie eine KI lernt und wo sie sich irrt") + ".";
+  if (k === "eigen") return r.eigenanteil === "kiki" ? "Erst die eigene Idee aufschreiben, dann die KI fragen. So bleibt die Idee die eigene." : "Ausprobieren, wobei KI helfen darf (zum Beispiel beim Planen), ohne die eigene Idee abzugeben.";
+  return "";
+}
+
+async function blattSeite(url, env) {
+  const key = url.searchParams.get("key") || "";
+  if (await sha256(key) !== SCHLUESSEL_HASH) return new Response("Nicht gefunden", { status: 404 });
+  const ws = (url.searchParams.get("w") || "playce").toLowerCase(), tag = url.searchParams.get("d") || heute(), nur = url.searchParams.get("id") || "";
+  if (!WS_TAG.test(ws) || !/^\d{4}-\d{2}-\d{2}$/.test(tag)) return new Response("Ungültige Angabe", { status: 400 });
+  const zeilen = (await workshopZeilen(env, ws, tag)).filter(r => !nur || r.id === nur);
+  const datum = tag.split("-").reverse().join(".");
+  const NAME = Object.fromEntries(FAEHIG);
+  const blaetter = zeilen.map(r => {
+    const e = einschaetzen(r), n = esc(r.spitzname), ns = esc(/[sßxz]$/i.test(r.spitzname) ? r.spitzname + "’" : r.spitzname + "s");
+    const zeilenF = FAEHIG.map(([k, nme]) => {
+      if (!(k in e.s)) return `<tr><td><b>${nme}</b><br><span class="s">${F_ELTERN[k]}</span></td><td class="s">bei 8 bis 10 Jahren nicht Teil des Checks</td></tr>`;
+      const v = e.s[k];
+      return `<tr data-v="${v}"><td><b>${nme}</b><br><span class="s">${F_ELTERN[k]}</span></td><td class="lv"><span class="dots"><i></i><i></i><i></i></span> <span class="po">${STUFE[v]}</span><select class="np">${[0, 1, 2].map(x => `<option value="${x}"${x === v ? " selected" : ""}>${STUFE[x]}</option>`).join("")}</select></td></tr>`;
+    }).join("");
+    const staerken = e.staerken.map(k => NAME[k]);
+    const schritte = e.schritte.map(([k]) => `<li contenteditable="true"><b>${NAME[k]}:</b> ${esc(elternSchritt(k, r, e))}</li>`).join("") || `<li contenteditable="true">Alles schon stark. Jetzt geht es darum, das im Alltag beizubehalten.</li>`;
+    const u = (r.uebungen || []).find(x => x.nr === 1);
+    const ue1 = u ? `<div class="kasten"><b>Übungsstunde 1 „Wie tickt eine KI?“: geschafft</b>${u.nachweis ? `<br>In ${ns} eigenen Worten: „${esc(u.nachweis)}“` : ""}</div>` : "";
+    return `<section class="blatt">
+<header><div class="kiki">${KIKI_SVG}</div><div><p class="s">KI-Führerschein-Workshop · ${datum}</p><h1>${ns} KI-Check</h1><p class="s">${esc(r.altersgruppe)} Jahre</p></div></header>
+<div class="kasten gelb"><p class="s">${ns} Idee für eine Geburtstagsüberraschung</p><p class="titel">„${esc(r.app_name)}“</p><p>${esc(r.app_art ? r.app_art + ". " : "")}${esc(r.idee)}</p></div>
+${r.auftrag ? `<p><b>So hat ${n} der KI den Auftrag gegeben:</b> „${esc(r.auftrag)}“</p>` : ""}
+<h2>Sechs Fähigkeiten im Umgang mit KI</h2>
+<table>${zeilenF}</table>
+${staerken.length ? `<p><b>Das kann ${n} schon richtig gut:</b> ${staerken.join(", ")}.</p>` : ""}
+<h2>Die nächsten Schritte</h2><ol>${schritte}</ol>
+${ue1}
+<footer><p>Erste Hinweise aus einer einzelnen Aufgabe, kein Test und kein Urteil über Ihr Kind.</p><p>KI-Führerschein jetzt · ein Angebot von Tomorrow Minds · kifuehrerschein.jetzt · Fragen: thomas@tomorrowminds.de</p></footer>
+</section>`;
+  }).join("");
+  const zurueck = `/workshop?key=${encodeURIComponent(key)}&w=${encodeURIComponent(ws)}&d=${tag}`;
+  const html = `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>${zeilen.length === 1 ? esc(/[sßxz]$/i.test(zeilen[0].spitzname) ? zeilen[0].spitzname + "’" : zeilen[0].spitzname + "s") + " KI-Check " + datum : "KI-Check " + datum + " Ergebnisblätter"}</title>
+<style>
+@page{size:A4;margin:14mm}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;background:#E8E2D6;color:#1C1A3F;font-size:14px;line-height:1.45}
+.np{font:inherit}.bar{position:sticky;top:0;z-index:2;background:#1C1A3F;color:#fff;padding:12px 16px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.bar a{color:#FFD43B}.bar button{font:inherit;font-weight:700;padding:8px 14px;border-radius:10px;border:0;background:#FFD43B;cursor:pointer}
+.blatt{background:#fff;max-width:182mm;margin:16px auto;padding:14mm;box-sizing:border-box}
+header{display:flex;gap:16px;align-items:center;margin-bottom:10px}.kiki svg{width:72px;height:auto;display:block}
+h1{margin:0;font-size:26px}h2{font-size:16px;margin:16px 0 6px}p{margin:.3em 0}.s{color:#4E4B6B;font-size:12.5px}
+.kasten{border-radius:12px;padding:10px 14px;margin:10px 0;background:#EAF5FF}.gelb{background:#FFF0B3}.titel{font-size:18px;font-weight:800}
+table{border-collapse:collapse;width:100%}td{border-top:1px solid #E8E2D6;padding:6px 4px;vertical-align:middle}td.lv{white-space:nowrap;width:42%}
+.dots{display:inline-flex;gap:4px;vertical-align:middle}.dots i{width:12px;height:12px;border-radius:50%;border:2px solid #1C1A3F;display:inline-block}
+tr[data-v="0"] .dots i:nth-child(-n+1),tr[data-v="1"] .dots i:nth-child(-n+2),tr[data-v="2"] .dots i{background:#FF3D7F;border-color:#FF3D7F}
+select.np{margin-left:6px;font-size:13px;padding:2px 4px;border-radius:6px;border:1px dashed #4E4B6B;background:#fff}.po{display:none}
+ol{margin:4px 0 0 18px;padding:0}li{margin:4px 0}li[contenteditable]:hover,li[contenteditable]:focus{outline:1px dashed #4E4B6B;outline-offset:2px}
+footer{margin-top:16px;border-top:1px solid #E8E2D6;padding-top:8px;color:#4E4B6B;font-size:11.5px}
+@media print{body{background:#fff}.bar,select.np{display:none}.po{display:inline}.blatt{margin:0;padding:0;max-width:none;break-after:page}.blatt:last-child{break-after:auto}li[contenteditable]{outline:none}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style></head><body>
+<div class="bar"><span>${zeilen.length ? `Stufen und Texte prüfen, bei Bedarf direkt hier ändern, dann drucken oder als PDF sichern. Änderungen werden nicht gespeichert.` : `Für diesen Tag gibt es noch keine Ergebnisse.`}</span>${zeilen.length ? `<button onclick="print()">Drucken / Als PDF sichern</button>` : ""}<a href="${esc(zurueck)}">Zurück zur Live-Seite</a></div>
+${blaetter}
+<script>document.querySelectorAll("select.np").forEach(s=>s.onchange=()=>{const tr=s.closest("tr");tr.dataset.v=s.value;tr.querySelector(".po").textContent=s.options[s.selectedIndex].text;});</script>
+</body></html>`;
   return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex", "referrer-policy": "no-referrer" } });
 }
 
@@ -384,6 +464,7 @@ export default {
     if (url.pathname === "/eingang") return eingang(url, env);
     if (url.pathname === "/workshop") return workshopSeite(url, env);
     if (url.pathname === "/workshop/anzahl") return workshopAnzahl(url, env);
+    if (url.pathname === "/workshop/blatt") return blattSeite(url, env);
     const kurzlink = url.pathname.match(/^\/w\/([a-z0-9-]{1,20})\/?$/i);
     if (kurzlink) return Response.redirect(SEITE + "/?w=" + kurzlink[1].toLowerCase() + "#check", 302);
     if (url.pathname === "/eingang/gutschein" && request.method === "POST") return gutscheinSetzen(request, env);
