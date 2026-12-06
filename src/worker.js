@@ -1,7 +1,7 @@
 import { EmailMessage } from "cloudflare:email";
 // Anonyme Zählung: pro Tag und Ereignis nur eine Zahl. Keine IP, keine Kennung, keine Cookies.
-const EREIGNISSE = new Set(["besuch", "besuch_mall", "check_offen", "check_start", "check_fertig", "fahrstunde_offen", "fahrstunde_fertig", "klick_online", "klick_plus", "klick_mall", "klick_termine", "klick_club", "mission_start", "checkin_gesendet", "teaser_antwort", "klick_termin", "klick_gutschein", "gutschein_bestellt", "gutschein_angezeigt", "eltern_start", "eltern_spaeter", "verweilt_20s"]);
-const NAMEN = { besuch: "Seitenaufrufe", besuch_mall: "Seitenaufrufe Mall-Tablet", check_offen: "KI-Check geöffnet", check_start: "KI-Check: Blitzrunde begonnen", check_fertig: "KI-Check beendet", fahrstunde_offen: "Probe-Fahrstunde geöffnet", fahrstunde_fertig: "Probe-Fahrstunde ausgefüllt", klick_online: "Klick: Führerschein online", klick_plus: "Klick: Führerschein Plus", klick_mall: "Klick: Workshop (alt)", klick_termine: "Klick: Termine ansehen", klick_club: "Klick: Club", mission_start: "Mission begonnen", checkin_gesendet: "Auswertung angefordert", teaser_antwort: "Startseite: Frage beantwortet", klick_termin: "Klick: Workshop buchen (Lab-Termin)", klick_gutschein: "Klick: Gutschein kaufen", gutschein_bestellt: "Gutschein: weiter zu PayPal", gutschein_angezeigt: "Gutschein angezeigt", eltern_start: "Eltern: mit Kind gestartet", eltern_spaeter: "Eltern: Link für später", verweilt_20s: "Länger als 20 s auf der Seite" };
+const EREIGNISSE = new Set(["besuch", "besuch_mall", "check_offen", "check_start", "check_fertig", "fahrstunde_offen", "fahrstunde_fertig", "klick_online", "klick_plus", "klick_mall", "klick_termine", "klick_club", "mission_start", "checkin_gesendet", "teaser_antwort", "klick_termin", "klick_gutschein", "gutschein_bestellt", "gutschein_angezeigt", "eltern_start", "eltern_spaeter", "verweilt_20s", "uebung1_start", "uebung1_fertig"]);
+const NAMEN = { besuch: "Seitenaufrufe", besuch_mall: "Seitenaufrufe Mall-Tablet", check_offen: "KI-Check geöffnet", check_start: "KI-Check: Blitzrunde begonnen", check_fertig: "KI-Check beendet", fahrstunde_offen: "Probe-Fahrstunde geöffnet", fahrstunde_fertig: "Probe-Fahrstunde ausgefüllt", klick_online: "Klick: Führerschein online", klick_plus: "Klick: Führerschein Plus", klick_mall: "Klick: Workshop (alt)", klick_termine: "Klick: Termine ansehen", klick_club: "Klick: Club", mission_start: "Mission begonnen", checkin_gesendet: "Auswertung angefordert", teaser_antwort: "Startseite: Frage beantwortet", klick_termin: "Klick: Workshop buchen (Lab-Termin)", klick_gutschein: "Klick: Gutschein kaufen", gutschein_bestellt: "Gutschein: weiter zu PayPal", gutschein_angezeigt: "Gutschein angezeigt", eltern_start: "Eltern: mit Kind gestartet", eltern_spaeter: "Eltern: Link für später", verweilt_20s: "Länger als 20 s auf der Seite", uebung1_start: "Übungsstunde 1 begonnen", uebung1_fertig: "Übungsstunde 1 geschafft" };
 const heute = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(new Date());
 
 const SCHLUESSEL_HASH = "0964dc246aa45b1c7239dcb22ebdaff19c317a0d325331f189a0abad6161302b"; // SHA-256 des Zugangsschlüssels für /eingang (der Schlüssel selbst steht nicht im Code)
@@ -139,10 +139,25 @@ async function checkin(request, env, ctx) {
   if (!ALTER.has(d.alter)) return new Response("ungültig", { status: 400 });
   if (ws ? !kurz(d.name, 24).trim() : (d.ok !== true || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail))) return new Response("ungültig", { status: 400 });
   const liste = (v, n) => JSON.stringify((Array.isArray(v) ? v : []).slice(0, n).map(x => typeof x === "boolean" ? x : kurz(x, 60)));
+  const id = crypto.randomUUID();
   await env.DB.prepare("INSERT INTO checkins (id, erstellt, spitzname, altersgruppe, interessen, ki_erfahrung, blitz, app_art, idee, app_name, auftrag, antwort, angetippt, eigenanteil, bemerkt, eltern_email, mall, status) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16,?17,?18)")
-    .bind(crypto.randomUUID(), new Date().toISOString(), kurz(d.name, 24), d.alter, liste(d.inter, 3), kurz(d.erf, 12), liste(d.blitz, 5), kurz(d.art, 40), kurz(d.idee, 400), kurz(d.app, 40), kurz(d.auftrag, 600), kurz(d.antwort, 600), liste(d.falsch, 3), kurz(d.eigen, 8), liste(d.bemerkt, 3), ws ? "" : mail, d.mall ? 1 : 0, ws ? "ws:" + ws : "neu").run();
+    .bind(id, new Date().toISOString(), kurz(d.name, 24), d.alter, liste(d.inter, 3), kurz(d.erf, 12), liste(d.blitz, 5), kurz(d.art, 40), kurz(d.idee, 400), kurz(d.app, 40), kurz(d.auftrag, 600), kurz(d.antwort, 600), liste(d.falsch, 3), kurz(d.eigen, 8), liste(d.bemerkt, 3), ws ? "" : mail, d.mall ? 1 : 0, ws ? "ws:" + ws : "neu").run();
   if (!ws) ctx.waitUntil(melden(env, d.alter, !!d.mall));
-  return new Response(null, { status: 204 });
+  return json(ws ? { id } : {});
+}
+
+// Ergebnis einer Übungsstunde. Nur im Workshop-Modus gespeichert, verknüpft mit dem Check des Kindes.
+async function uebung(request, env) {
+  let d; try { d = await request.json(); } catch (e) { return json({ fehler: "ungültig" }, 400); }
+  const id = String(d.id || ""), nr = Number(d.nr);
+  if (!/^[0-9a-f-]{36}$/.test(id) || nr !== 1 || !["anfaenger", "fortgeschritten"].includes(d.stufe)) return json({ fehler: "ungültig" }, 400);
+  const erg = JSON.stringify(d.ergebnis ?? {});
+  if (erg.length > 3000) return json({ fehler: "zu groß" }, 400);
+  const c = await env.DB.prepare("SELECT status FROM checkins WHERE id = ?1").bind(id).first();
+  if (!c || !String(c.status || "").startsWith("ws:")) return json({ fehler: "unbekannt" }, 404);
+  await env.DB.prepare("INSERT INTO uebungen (id, checkin_id, erstellt, nr, stufe, ergebnis, nachweis) VALUES (?1,?2,?3,?4,?5,?6,?7) ON CONFLICT(checkin_id, nr) DO UPDATE SET erstellt = excluded.erstellt, stufe = excluded.stufe, ergebnis = excluded.ergebnis, nachweis = excluded.nachweis")
+    .bind(crypto.randomUUID(), id, new Date().toISOString(), nr, d.stufe, erg, kurz(d.nachweis, 400)).run();
+  return json({ ok: true });
 }
 
 async function eingang(url, env) {
@@ -263,14 +278,32 @@ function einschaetzen(r) {
 async function workshopZeilen(env, ws, tag) {
   const { results } = await env.DB.prepare("SELECT * FROM checkins WHERE status = ?1 AND erstellt >= ?2 ORDER BY erstellt ASC").bind("ws:" + ws, new Date(Date.now() - 40 * 864e5).toISOString()).all();
   const tagVon = e => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(new Date(e));
-  return results.filter(r => tagVon(r.erstellt) === tag);
+  const tagesZeilen = results.filter(r => tagVon(r.erstellt) === tag);
+  if (!tagesZeilen.length) return tagesZeilen;
+  const ue = (await env.DB.prepare("SELECT u.* FROM uebungen u JOIN checkins c ON c.id = u.checkin_id WHERE c.status = ?1").bind("ws:" + ws).all()).results;
+  for (const r of tagesZeilen) r.uebungen = ue.filter(u => u.checkin_id === r.id);
+  return tagesZeilen;
+}
+// Kurzfassung von Übungsstunde 1 für die Workshop-Seite
+const KARTEN_N = { sofa1: "Sofa", sofa2: "Sofa", sofa3: "Sofa", garten: "Garten", dach: "Dach", schnee: "Schnee", hund: "Hund", leer: "leeres Sofa" };
+const STIMME_N = { anrufen: "bekannte Nummer anrufen (richtig)", fragen: "zurückschreiben (unsicher)", code: "Code schicken (falsch)" };
+function ue1Kurz(u) {
+  let e = {}; try { e = JSON.parse(u.ergebnis || "{}"); } catch (x) {}
+  const teile = [
+    "Katzenschule: " + (e.karten_ok ? "abwechslungsreiche Bilder" : "noch einseitig oder falsche Bilder") + " (" + (e.karten || []).map(k => KARTEN_N[k] || k).join(", ") + (e.karten_versuche > 1 ? ", " + e.karten_versuche + " Versuche" : "") + ")",
+    "Sprachnachricht: " + (STIMME_N[e.stimme] || "–")
+  ];
+  if (u.stufe === "fortgeschritten") teile.push("Gesichtserkennung: " + (e.gesicht === "schlecht" ? "richtig" : "falsch"), "Woher weißt du das: " + (e.woher === "b" ? "richtig" : "falsch"));
+  else teile.push("Blitzfragen wiederholt: " + (e.wieder || []).filter(w => w.ok).length + " von " + (e.wieder || []).length + " jetzt richtig");
+  return { stufe: u.stufe === "fortgeschritten" ? "Fortgeschritten" : "Anfänger", teile, nachweis: u.nachweis || "" };
 }
 
 async function workshopAnzahl(url, env) {
   if (await sha256(url.searchParams.get("key") || "") !== SCHLUESSEL_HASH) return new Response("Nicht gefunden", { status: 404 });
   const ws = (url.searchParams.get("w") || "playce").toLowerCase(), tag = url.searchParams.get("d") || heute();
   if (!WS_TAG.test(ws) || !/^\d{4}-\d{2}-\d{2}$/.test(tag)) return json({ n: 0 });
-  return json({ n: (await workshopZeilen(env, ws, tag)).length });
+  const z = await workshopZeilen(env, ws, tag);
+  return json({ n: z.length + z.reduce((a, r) => a + (r.uebungen || []).length, 0) });
 }
 
 async function workshopSeite(url, env) {
@@ -292,6 +325,7 @@ async function workshopSeite(url, env) {
 <div class="chips">${FAEHIG.map(([k]) => chip(k, e.s[k])).join("")}</div>
 <h3>Nächste Schritte im Workshop</h3><ol>${e.schritte.map(([k, t]) => `<li><b>${NAME[k]}:</b> ${esc(t)}</li>`).join("") || "<li>Alles schon stark: als Helfer oder Helferin einsetzen.</li>"}</ol>
 ${e.staerken.length ? `<p class="s"><b>Stärken:</b> ${e.staerken.map(k => NAME[k]).join(", ")}</p>` : ""}
+${(() => { const u = (r.uebungen || []).find(x => x.nr === 1); if (!u) return `<p class="s"><b>Übungsstunde 1:</b> noch nicht abgeschlossen</p>`; const k = ue1Kurz(u); return `<div class="ue"><p><b>Übungsstunde 1 geschafft</b> · Strecke ${k.stufe}</p><p class="s">${k.teile.map(esc).join(" · ")}</p>${k.nachweis ? `<p>Nachweis: „${esc(k.nachweis)}“</p>` : ""}</div>`; })()}
 <details><summary>Antworten ansehen</summary>${z("Auftrag an Kiki", r.auftrag)}${z("Antwort an Kiki", r.antwort)}${z("Angetippt (8–10)", jsonListe(r.angetippt).join(", "))}${z("Wer hat was gemacht", EIG[r.eigenanteil] || r.eigenanteil)}${z("Fallen selbst bemerkt (nach Auflösung)", jsonListe(r.bemerkt).join(", "))}${z("Blitzrunde", e.hinweis.blitz + " von 4 richtig")}</details></article>`).join("");
 
   // Gruppe: wo stehen alle, Schwerpunkt, Tandems
@@ -307,15 +341,17 @@ ${e.staerken.length ? `<p class="s"><b>Stärken:</b> ${e.staerken.map(k => NAME[
   const text = alle.map(({ r, e }) => [`${r.spitzname} (${r.altersgruppe}), Interessen: ${interText(r)}, KI-Erfahrung: ${ERF[r.ki_erfahrung] || r.ki_erfahrung}`,
     `Überraschung: „${r.app_name}“ – ${r.app_art ? r.app_art + ". " : ""}${r.idee}`, `Auftrag an Kiki: ${r.auftrag}`, `Antwort an Kiki: ${r.antwort || "–"}${jsonListe(r.angetippt).length ? " | angetippt: " + jsonListe(r.angetippt).join(", ") : ""}`,
     `Wer hat was gemacht: ${EIG[r.eigenanteil] || r.eigenanteil} | Blitzrunde: ${e.hinweis.blitz}/4 | selbst bemerkt: ${jsonListe(r.bemerkt).join(", ") || "–"}`,
+    (() => { const u = (r.uebungen || []).find(x => x.nr === 1); if (!u) return "Übungsstunde 1: noch nicht abgeschlossen"; const k = ue1Kurz(u); return `Übungsstunde 1 (${k.stufe}): ${k.teile.join(" | ")}${k.nachweis ? " | Nachweis: " + k.nachweis : ""}`; })(),
     `Vorschlag Stufen: ${FAEHIG.filter(([k]) => k in e.s).map(([k, nme]) => nme + " " + STUFE[e.s[k]]).join(" · ")}`].join("\n")).join("\n\n");
 
   const html = `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Workshop ${esc(ws)} – KI-Check live</title>
-<style>body{font-family:system-ui,sans-serif;margin:20px auto;max-width:900px;padding:0 14px;color:#1C1A3F;background:#FFF8EC}h1{margin:0}h2{margin:0 0 6px;font-size:1.25rem}h2 small{font-weight:400;color:#4E4B6B;font-size:.85rem}h3{margin:12px 0 4px;font-size:1rem}article,.box{background:#fff;border-radius:14px;padding:14px 18px;margin:14px 0;border:2px solid #1C1A3F}p{margin:.35em 0}.s{color:#4E4B6B;font-size:.9rem}.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.c{font-size:.82rem;padding:3px 9px;border-radius:99px;border:1.5px solid #1C1A3F}.s0{background:#FFD6E2}.s1{background:#FFF0B3}.s2{background:#C9F2D6}ol{margin:4px 0 0 18px;padding:0}li{margin:3px 0}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #ddd;padding:6px 8px;text-align:center}td:first-child,th:first-child{text-align:left}details{margin-top:8px}summary{cursor:pointer;font-weight:600}.idee{font-size:1.02rem}.k{display:flex;gap:10px;flex-wrap:wrap;align-items:center}button,input{font:inherit;padding:7px 12px;border-radius:10px;border:2px solid #1C1A3F;background:#FFD43B;font-weight:700;cursor:pointer}input{background:#fff;font-weight:400}@media print{.k,details{display:none}article{break-inside:avoid}}</style></head><body>
+<style>body{font-family:system-ui,sans-serif;margin:20px auto;max-width:900px;padding:0 14px;color:#1C1A3F;background:#FFF8EC}h1{margin:0}h2{margin:0 0 6px;font-size:1.25rem}h2 small{font-weight:400;color:#4E4B6B;font-size:.85rem}h3{margin:12px 0 4px;font-size:1rem}article,.box{background:#fff;border-radius:14px;padding:14px 18px;margin:14px 0;border:2px solid #1C1A3F}p{margin:.35em 0}.s{color:#4E4B6B;font-size:.9rem}.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.c{font-size:.82rem;padding:3px 9px;border-radius:99px;border:1.5px solid #1C1A3F}.s0{background:#FFD6E2}.s1{background:#FFF0B3}.s2{background:#C9F2D6}ol{margin:4px 0 0 18px;padding:0}li{margin:3px 0}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #ddd;padding:6px 8px;text-align:center}td:first-child,th:first-child{text-align:left}details{margin-top:8px}summary{cursor:pointer;font-weight:600}.idee{font-size:1.02rem}.ue{background:#EAF5FF;border-radius:10px;padding:8px 12px;margin-top:8px}.k{display:flex;gap:10px;flex-wrap:wrap;align-items:center}button,input{font:inherit;padding:7px 12px;border-radius:10px;border:2px solid #1C1A3F;background:#FFD43B;font-weight:700;cursor:pointer}input{background:#fff;font-weight:400}@media print{.k,details{display:none}article{break-inside:avoid}}</style></head><body>
 <div class="k"><h1>KI-Check live · ${esc(ws)} · ${esc(tag.split("-").reverse().join("."))}</h1></div>
 <p class="s">${alle.length} ${alle.length === 1 ? "Kind" : "Kinder"} fertig · aktualisiert sich von selbst, sobald ein neues Ergebnis da ist · Link für die Kinder: <b>kifuehrerschein.jetzt/w/${esc(ws)}</b></p>
 <p class="s">Die Stufen sind ein automatischer Vorschlag aus Stichwörtern in den Antworten, kein Urteil. Bitte kurz gegenlesen, die Antworten stehen unter „Antworten ansehen“.</p>
 <div class="k"><form method="get" class="k"><input type="hidden" name="key" value="${esc(key)}"><input type="hidden" name="w" value="${esc(ws)}"><input type="date" name="d" value="${esc(tag)}"><button>Tag anzeigen</button></form><button id="kopie" type="button">Alles als Text kopieren</button><span id="ok" class="s"></span></div>
 ${alle.length ? `<div class="box"><h2>Die Gruppe</h2><table><thead><tr><th>Fähigkeit</th><th>noch offen</th><th>erste Ansätze</th><th>schon stark</th></tr></thead><tbody>${zeilenGr}</tbody></table>
+<p class="s" style="margin-top:10px"><b>Übungsstunde 1:</b> ${alle.filter(x => (x.r.uebungen || []).some(u => u.nr === 1)).length} von ${alle.length} geschafft</p>
 ${tandems ? `<h3>Schwerpunkte und Tandems</h3><ul>${tandems}</ul>` : ""}</div>` : `<div class="box"><p>Noch keine Ergebnisse. Sobald ein Kind auf „Ergebnis abschicken“ tippt, erscheint es hier.</p></div>`}
 ${karten}
 <textarea id="txt" hidden>${esc(text)}</textarea>
@@ -344,6 +380,7 @@ export default {
       return new Response(null, { status: 204 });
     }
     if (url.pathname === "/api/checkin" && request.method === "POST") return checkin(request, env, ctx);
+    if (url.pathname === "/api/uebung" && request.method === "POST") return uebung(request, env);
     if (url.pathname === "/eingang") return eingang(url, env);
     if (url.pathname === "/workshop") return workshopSeite(url, env);
     if (url.pathname === "/workshop/anzahl") return workshopAnzahl(url, env);
@@ -366,7 +403,7 @@ export default {
       const get = (t, e) => (results.find(r => r.tag === t && r.ereignis === e) || {}).anzahl || 0;
       const keys = [...EREIGNISSE];
       const sum = e => results.filter(r => r.ereignis === e).reduce((a, r) => a + r.anzahl, 0);
-      const QKEYS = ["besuch", "verweilt_20s", "check_offen", "eltern_start", "eltern_spaeter", "check_start", "check_fertig", "checkin_gesendet", "klick_online", "klick_termin", "klick_gutschein", "gutschein_bestellt"];
+      const QKEYS = ["besuch", "verweilt_20s", "check_offen", "eltern_start", "eltern_spaeter", "check_start", "check_fertig", "checkin_gesendet", "uebung1_start", "uebung1_fertig", "klick_online", "klick_termin", "klick_gutschein", "gutschein_bestellt"];
       const mitQuelle = results.filter(r => r.ereignis.includes("@"));
       const quellen = [...new Set(mitQuelle.map(r => r.ereignis.split("@")[1]))].sort();
       const qsum = (q, e) => mitQuelle.filter(r => r.ereignis === e + "@" + q).reduce((a, r) => a + r.anzahl, 0);
@@ -385,6 +422,7 @@ export default {
   },
   // Täglich: KI-Checks nach 90 Tagen löschen, unbezahlte Gutschein-Bestellungen nach 30 Tagen, Gutscheine ein Jahr nach Ablauf.
   async scheduled(event, env) {
+    await env.DB.prepare("DELETE FROM uebungen WHERE erstellt < ?1").bind(new Date(Date.now() - 90 * 864e5).toISOString()).run();
     await env.DB.prepare("DELETE FROM checkins WHERE erstellt < ?1").bind(new Date(Date.now() - 90 * 864e5).toISOString()).run();
     await env.DB.prepare("DELETE FROM gutscheine WHERE status = 'offen' AND erstellt < ?1").bind(new Date(Date.now() - 30 * 864e5).toISOString()).run();
     await env.DB.prepare("DELETE FROM gutscheine WHERE gueltig_bis < date('now', '-1 year')").run();

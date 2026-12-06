@@ -80,6 +80,7 @@ input[type=text],input[type=email]{width:100%;font:inherit;padding:12px;border-r
 .steck{display:grid;grid-template-columns:130px 1fr;gap:18px;align-items:center;background:#FFD43B;border-radius:22px;padding:20px;margin-bottom:22px}.steck .kiki svg{width:100%;height:auto;display:block}.steck h2{margin:.1em 0 .25em}.steck p{margin:0 0 .3em}
 @media(max-width:520px){.steck,.bubble{grid-template-columns:1fr}.steck .kiki svg{max-width:110px}}
 .chk{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start;margin-top:14px;font-size:.95rem}.chk input{width:24px;height:24px;margin-top:2px}
+.uebar{display:grid;grid-template-columns:110px 1fr 64px;gap:10px;align-items:center;margin:6px 0}.uebar i{display:block;height:14px;background:#FF3D7F;border-radius:7px}.uebar b{text-align:right}.ukarten{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}.ukarte{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;min-height:96px;min-width:0;padding:10px 8px;font-size:.95rem!important;line-height:1.25;hyphens:auto;overflow-wrap:break-word;border-radius:16px;border:3px solid #1C1A3F;background:#fff;font:inherit;color:#1C1A3F;cursor:pointer}.ukarte.on{background:#FFD43B}.ue-e{font-size:1.9rem;line-height:1}@media(max-width:420px){.uebar{grid-template-columns:90px 1fr 56px}}
 .errp{color:#B3124D;font-weight:700;margin:10px 0 0}hr{border:0;border-top:3px solid #FFF8EC;margin:22px 0}
 .gift{display:grid;grid-template-columns:150px 1fr;gap:22px;align-items:center;background:#fff;border:3px solid #1C1A3F;border-radius:22px;padding:22px;margin-top:22px}.gift .kiki svg{width:100%;height:auto;display:block}.gift h3{font-size:1.6rem}.gift .row{align-items:center;margin-top:8px}@media(max-width:560px){.gift{grid-template-columns:1fr}.gift .kiki svg{max-width:110px}}
 .voucher{position:relative;display:grid;grid-template-columns:200px 1fr;gap:28px;align-items:center;background:#fff;border:4px solid #1C1A3F;border-radius:28px;padding:32px;max-width:860px;margin:24px auto 12px;overflow:hidden}
@@ -236,11 +237,11 @@ input[type=text],input[type=email]{width:100%;font:inherit;padding:12px;border-r
   <h2>Anonyme Zählung</h2>
   <p>Wir zählen selbst, wie oft die Seite aufgerufen, der KI-Check geöffnet, begonnen und beendet und ein Buchen- oder Gutschein-Knopf angeklickt wird. Gespeichert wird nur eine Zahl pro Tag und Ereignis. Wir speichern dabei keine IP-Adressen, keine Kennungen und keine Antworten. Kommt jemand über einen Link mit Quellenangabe (etwa aus einer Anzeige, erkennbar an <code>?q=…</code> in der Adresse), zählen wir dieselben Ereignisse zusätzlich je Quelle. Auch dabei wird nichts auf dem Gerät gespeichert. Einzelne Besucher lassen sich nicht erkennen oder wiedererkennen.</p>
   <h2>KI-Check</h2>
-  <p>Der KI-Check läuft im Browser und braucht kein Konto. Solange Sie keine Auswertung anfordern, werden Antworten und Texte weder gespeichert noch an uns übertragen.</p>
+  <p>Der KI-Check läuft im Browser und braucht kein Konto. Solange Sie keine Auswertung anfordern, werden Antworten und Texte weder gespeichert noch an uns übertragen. Das gilt auch für die erste Übungsstunde nach dem Check: Sie läuft online nur im Browser.</p>
   <h2>Auswertung per E-Mail</h2>
   <p>Wenn Sie als Erziehungsberechtigte am Ende des KI-Checks Ihre E-Mail-Adresse angeben und einwilligen, speichern wir: den angegebenen Namen oder Spitznamen, die Altersgruppe, die gewählten Interessen, die Antworten und Texte aus dem Check, Ihre E-Mail-Adresse und den Zeitpunkt. Wir nutzen diese Angaben, um die Auswertung zu erstellen und Ihnen per E-Mail zu schicken. Bei der Auswertung kann uns ein KI-Werkzeug unterstützen; jede Auswertung wird von einem Menschen geprüft. Rechtsgrundlage ist Ihre Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). Die Daten liegen in einer Datenbank bei Cloudflare und werden nach 90 Tagen gelöscht. Sie können Ihre Einwilligung jederzeit widerrufen und die Löschung verlangen, formlos per E-Mail an <a href="mailto:thomas@tomorrowminds.de">thomas@tomorrowminds.de</a>.</p>
   <h2>KI-Check im Workshop vor Ort</h2>
-  <p>Im Führerschein-Workshop machen die Kinder den KI-Check über einen QR-Code. Dabei speichern wir den Vornamen, die Altersgruppe, die gewählten Interessen, die Antworten und Texte aus dem Check und den Zeitpunkt, aber keine Kontaktdaten. Wir nutzen diese Angaben, um die Übungen im Workshop auf das Kind abzustimmen (Art. 6 Abs. 1 lit. b DSGVO). Die Daten liegen in einer Datenbank bei Cloudflare und werden nach 90 Tagen gelöscht, auf Wunsch sofort: formlos per E-Mail an <a href="mailto:thomas@tomorrowminds.de">thomas@tomorrowminds.de</a>.</p>
+  <p>Im Führerschein-Workshop machen die Kinder den KI-Check über einen QR-Code. Dabei speichern wir den Vornamen, die Altersgruppe, die gewählten Interessen, die Antworten und Texte aus dem Check und aus der ersten Übungsstunde und den Zeitpunkt, aber keine Kontaktdaten. Wir nutzen diese Angaben, um die Übungen im Workshop auf das Kind abzustimmen (Art. 6 Abs. 1 lit. b DSGVO). Die Daten liegen in einer Datenbank bei Cloudflare und werden nach 90 Tagen gelöscht, auf Wunsch sofort: formlos per E-Mail an <a href="mailto:thomas@tomorrowminds.de">thomas@tomorrowminds.de</a>.</p>
   <h2>Buchung und Kontakt per E-Mail</h2>
   <p>Wenn Sie uns schreiben oder buchen, verarbeiten wir Ihre Angaben, um die Anfrage zu beantworten und den Vertrag zu erfüllen (Art. 6 Abs. 1 lit. b DSGVO). Bitte senden Sie nur die Angaben, die für die Buchung nötig sind.</p>
   <h2>Gutscheine</h2>
@@ -360,7 +361,7 @@ const fresh = () => ({ started: false, step: (MALL || WS || elternGesehen) ? "ab
 let elternGesehen = false;
 let ci = fresh();
 const teaser = { pick: null };
-function resetCheck() { ci = fresh(); teaser.pick = null; renderTeaser(); }
+function resetCheck() { ue = null; ci = fresh(); teaser.pick = null; renderTeaser(); }
 function renderTeaser() {
   const el = $("#teaser"); if (!el) return; const c = CARDS[0], done = teaser.pick !== null;
   el.innerHTML = `<p class="tag">Rate mal!</p><h2>${esc(c.title)}</h2><p class="q">${esc(c.q)}</p>
@@ -382,6 +383,7 @@ function render() {
   if (ci.step === "about") return renderAbout();
   if (ci.step === "blitz") return renderBlitz();
   if (ci.step === "mission") return renderMission();
+  if (ci.step === "ue1" && ue) return renderUe();
   return renderResult();
 }
 
@@ -496,9 +498,10 @@ function renderResult() {
     <p>In der Blitzrunde hast du <strong>${good} von 4</strong> Wissensfragen erkannt.</p>
     <p class="small">Das sind erste Hinweise aus einem Spiel, kein Test. Der Check verleiht noch keinen Führerschein.</p>
     <hr>${form}
-    <div class="row">${MALL || WS ? "" : `<a class="btn alt" href="#start-preise">So bekommst du deinen Führerschein</a>`}<button class="link" id="again">${MALL || WS ? "Für das nächste Kind zurücksetzen" : "Check noch einmal machen"}</button></div>`;
+    <div class="row">${!WS || ci.sent ? `<button class="btn" id="ue1Go">Weiter zur Übungsstunde 1</button>` : ""}${MALL || WS ? "" : `<a class="btn alt" href="#start-preise">So bekommst du deinen Führerschein</a>`}<button class="link" id="again">${MALL || WS ? "Für das nächste Kind zurücksetzen" : "Check noch einmal machen"}</button></div>`;
   $$("[data-bem]").forEach(b => b.onclick = () => { const k = b.dataset.bem; ci.bemerkt = ci.bemerkt.includes(k) ? ci.bemerkt.filter(x => x !== k) : ci.bemerkt.concat(k); keep(); renderResult(); });
   const keep = () => { const e = $("#em"), o = $("#ok"); if (e) ci.mail = e.value; if (o) ci.ok = o.checked; };
+  const u1 = $("#ue1Go"); if (u1) u1.onclick = () => { keep(); ueStart(); };
   $("#again").onclick = () => { resetCheck(); if (MALL) location.hash = "#start"; else render(); window.scrollTo(0, 0); };
   const s = $("#send"); if (s) s.onclick = async () => {
     keep(); ci.err = "";
@@ -509,11 +512,191 @@ function renderResult() {
     try {
       const r = await fetch("/api/checkin", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: ci.name, alter: ci.alter, inter: ci.inter.map(k => k === "anderes" && ci.frei.trim() ? "anderes: " + ci.frei.trim() : k), erf: ci.erf, blitz: ci.res, art: ci.art, idee: ci.idee, app: ci.app, auftrag: ci.auftrag, antwort: ci.antwort, falsch: ci.falsch, eigen: ci.eigen, bemerkt: ci.bemerkt, mail: WS ? "" : ci.mail.trim(), ok: !WS, mall: MALL, workshop: WS || undefined }) });
       if (!r.ok) throw new Error();
+      try { ci.id = (await r.json()).id || ""; } catch (e) {}
       ci.sent = true; track("checkin_gesendet");
     } catch (e) { ci.err = "Das hat gerade nicht geklappt. Bitte versuch es gleich noch einmal."; }
     renderResult();
   };
 }
+
+/* ---------- Übungsstunde 1: Wie tickt eine KI? (direkt nach dem Check) ---------- */
+// Strecke aus der Blitzrunde: 3 oder 4 von 4 richtig = Fortgeschritten, sonst Anfänger.
+// Online wird nichts gespeichert. Im Workshop-Modus geht das Ergebnis mit der Check-Kennung an /api/uebung.
+const UE_SATZ = [
+  { start: "Nach der Schule esse ich am liebsten …", opts: [["Nudeln", 34], ["Pizza", 29], ["Pommes", 18], ["Sonnencreme", 0.01]],
+    lehre: "Eine KI weiß nicht, was du magst. Sie rechnet aus, welches Wort nach so einem Satz am häufigsten kommt, und nimmt eins davon. Sie rät, sehr gut, aber sie rät." },
+  { start: "Die Hauptstadt von Australien ist …", opts: [["Sydney", 48], ["Canberra", 41], ["Melbourne", 9], ["Känguru", 0.01]],
+    lehre: "Sydney steht in sehr vielen Texten, darum wirkt es wahrscheinlich. Richtig ist aber Canberra! Häufig heißt nicht richtig. So kann sich eine KI irren und dabei ganz sicher klingen." }
+];
+const UE_KARTEN = [
+  { k: "sofa1", e: "🐈", t: "Katze auf dem Sofa" }, { k: "garten", e: "🐈‍⬛", t: "Schwarze Katze im Garten" },
+  { k: "hund", e: "🐕", t: "Hund auf dem Sofa" }, { k: "sofa2", e: "🐈", t: "Noch eine Katze auf dem Sofa" },
+  { k: "dach", e: "🐈", t: "Getigerte Katze auf dem Dach" }, { k: "leer", e: "🛋️", t: "Leeres Sofa" },
+  { k: "schnee", e: "🐱", t: "Babykatze im Schnee" }, { k: "sofa3", e: "🐈", t: "Schon wieder eine Katze auf dem Sofa" }
+];
+const UE_TEXTE = [
+  "Gestern war ich mit Oma im Zoo. Die Pinguine haben voll gestunken, aber einer ist mir die ganze Zeit hinterhergewatschelt 😄",
+  "Mein Wochenende war super! Wir haben im Park gepicknickt, die Sonne hat geschienen und alle hatten viel Spaß.",
+  "Hab heute 3 Stunden an meinem Baumhaus gebaut. Daumen kaputt, Dach noch nicht fertig. Morgen geht's weiter!"
+];
+const UE_STIMME = [
+  ["code", "Den Code schnell schicken, sie braucht ihn ja.", "Lieber nicht! Mit dem Code kann jemand fremdes in ein Konto. Eine Stimme kann mit KI nachgemacht werden, auch die deiner Tante."],
+  ["fragen", "Zurückschreiben: „Bist du's wirklich?“", "Gute Idee, aber ein Betrüger schreibt einfach „Ja klar!“. Sicherer ist ein Anruf unter der Nummer, die du schon kennst."],
+  ["anrufen", "Mama oder die Tante unter der bekannten Nummer anrufen und fragen.", "Genau richtig! Prüf über einen Weg, den du schon kennst. Eine echte Stimme ist noch kein Beweis."]
+];
+const UE_WOHER = [
+  ["a", "„Ich habe selbst schon oft Pinguine beobachtet.“", "Kann nicht stimmen: Eine KI hat keine Augen und war nie im Zoo. Sie hat nichts erlebt."],
+  ["b", "„Ich habe aus sehr vielen Texten gelernt, in denen das steht. Wenn es wichtig ist, schau in einem Tierbuch nach.“", "Genau! Eine KI lernt aus Texten und Beispielen. Und der Tipp zum Nachprüfen ist gut."]
+];
+const UE_LUECKE = [
+  { satz: "KI ist gut darin, …", opts: [["schnell", "schnell Texte und Bilder zu machen"], ["wahr", "immer die Wahrheit zu sagen"], ["mag", "zu wissen, was ich mag"]], richtig: "schnell" },
+  { satz: "Aber eine KI kann …", opts: [["irren", "sich irren und trotzdem sicher klingen"], ["nie", "nie Fehler machen"], ["erleben", "selbst Dinge erleben"]], richtig: "irren" }
+];
+let ue = null;
+function ueStart() {
+  const gut = CARDS.map((c, i) => c.scored && ci.res[i] === true).filter(Boolean).length;
+  const fort = gut >= 3;
+  const wieder = CARDS.map((c, i) => i).filter(i => CARDS[i].scored && ci.res[i] !== true);
+  ue = { fort, steps: fort ? ["start", "satz1", "katzen", "gesicht", "echt", "stimme", "woher", "nachweis", "ende"] : ["start", "satz0", "satz1", "katzen", "wieder", "echt", "stimme", "nachweis", "ende"],
+    s: 0, pick: null, shown: false, satz: [], karten: [], kartenFb: false, kartenVersuche: 0, gesicht: null, wieder, wi: 0, wres: [], echt: null, stimme: null, woher: null, luecke: [null, null], lueckeGeprueft: false, text: "", gesendet: false, sendFehler: false };
+  ci.step = "ue1"; track("uebung1_start"); render(); window.scrollTo(0, 0);
+}
+function ueKarten() {
+  const p = ue.karten, falsch = p.some(k => k === "hund" || k === "leer"), sofa = p.filter(k => k.startsWith("sofa")).length;
+  return { falsch, sofa, ok: !falsch && sofa <= 1 };
+}
+function ueErgebnis() {
+  const kk = ueKarten();
+  return { satz: ue.satz, karten: ue.karten, karten_ok: kk.ok, karten_versuche: ue.kartenVersuche, gesicht: ue.gesicht, wieder: ue.wieder.map((i, n) => ({ karte: CARDS[i].id, ok: ue.wres[n] === true })), echt: ue.echt, stimme: ue.stimme, woher: ue.woher, luecke: ue.fort ? null : ue.luecke };
+}
+async function ueSenden() {
+  if (!WS || !ci.id || ue.gesendet) return;
+  try {
+    const r = await fetch("/api/uebung", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: ci.id, nr: 1, stufe: ue.fort ? "fortgeschritten" : "anfaenger", ergebnis: ueErgebnis(), nachweis: ue.fort ? ue.text.trim() : "" }) });
+    if (!r.ok) throw new Error();
+    ue.gesendet = true; ue.sendFehler = false;
+  } catch (e) { ue.sendFehler = true; }
+  if (ue.steps[ue.s] === "ende") renderUe();
+}
+function renderUe() {
+  const st = ue.steps[ue.s], n = ue.steps.length - 1;
+  const weiter = (txt = "Weiter", an = true) => `<div class="row"><button class="btn" id="ueNext" ${an ? "" : "disabled"}>${txt}</button></div>`;
+  const kopf = st === "ende" ? "" : bar(Math.round(ue.s / n * 100), `Übungsstunde 1 · Wie tickt eine KI? · Schritt ${ue.s + 1} von ${n}`);
+  let h = "";
+  if (st === "start") {
+    h = `<div class="bubble"><div class="kiki mini">${SVG.zwinkert}</div><p>Super gemacht, ${esc(ci.name)}! Jetzt geht's los mit deiner ersten Übungsstunde. Ich habe sie an dein Ergebnis aus dem Check angepasst.</p></div>
+      <h2>Übungsstunde 1: Wie tickt eine KI?</h2>
+      <p class="q">Du findest heraus, wie eine KI auf ihre Antworten kommt, wie sie lernt und warum man nicht alles glauben sollte, was echt aussieht.</p>
+      <p><span class="tag">${ue.fort ? "Strecke: Fortgeschritten" : "Strecke: Anfänger"}</span></p>
+      <p class="small">Etwa ${ue.fort ? 10 : 12} Minuten.</p>` + weiter("Los geht's");
+  } else if (st === "satz0" || st === "satz1") {
+    const S = UE_SATZ[st === "satz0" ? 0 : 1], idx = st === "satz0" ? 0 : 1;
+    const max = Math.max(...S.opts.map(o => o[1]));
+    const opts = S.opts.map(([w], i) => `<button class="opt${ue.shown ? (ue.pick === i ? " sel" : "") : (ue.pick === i ? " sel" : "")}" data-p="${i}" ${ue.shown ? "disabled" : ""}><span class="abc">${"ABCD"[i]}</span><span>${esc(w)}</span></button>`).join("");
+    const balken = S.opts.map(([w, p]) => `<div class="uebar"><span>${esc(w)}</span><i style="width:${Math.max(1, p / max * 100)}%"></i><b>${String(p).replace(".", ",")} %</b></div>`).join("");
+    h = `<h2>Rate das nächste Wort</h2><p class="q">So schreibt eine KI: Wort für Wort. Wie geht dieser Satz weiter?</p><p class="q"><strong>${esc(S.start)}</strong></p><div class="opts">${opts}</div>` +
+      (ue.shown ? `<div class="fb"><p><strong>So würde eine KI rechnen:</strong></p>${balken}<p class="small">Ausgedachte Beispielzahlen.</p><p>${esc(S.lehre)}</p></div>` + weiter()
+        : `<div class="row"><button class="btn" id="ueShow" ${ue.pick === null ? "disabled" : ""}>Was würde die KI sagen?</button></div>`);
+    box().innerHTML = kopf + h;
+    $$("[data-p]").forEach(b => b.onclick = () => { ue.pick = +b.dataset.p; renderUe(); });
+    const sh = $("#ueShow"); if (sh) sh.onclick = () => { ue.shown = true; ue.satz[idx] = S.opts[ue.pick][0]; renderUe(); };
+    return ueWire();
+  } else if (st === "katzen") {
+    const kk = ueKarten(), fb = ue.kartenFb;
+    const karten = UE_KARTEN.map(c => `<button class="ukarte${ue.karten.includes(c.k) ? " on" : ""}" data-k="${c.k}" ${fb ? "disabled" : ""}><span class="ue-e">${c.e}</span><span>${esc(c.t)}</span></button>`).join("");
+    let rueck = "";
+    if (fb) rueck = kk.ok ? `<div class="fb"><p><strong>Stark!</strong> Verschiedene Katzen an verschiedenen Orten. So lernt die KI, was eine Katze ausmacht: Ohren, Schnurrhaare, Fell. Nicht das Sofa.</p></div>`
+      : `<div class="fb"><p><strong>Fast!</strong> ${kk.falsch ? "Ein Hund oder ein leeres Sofa ist keine Katze. Wenn wir so ein Bild „Katze“ nennen, lernt die KI etwas Falsches. " : ""}${kk.sofa > 1 ? "Mehrere Katzen auf dem Sofa: Dann könnte die KI lernen „Sofa = Katze“ und ein leeres Sofa für eine Katze halten. " : ""}Eine KI lernt nur aus den Beispielen, die sie bekommt.</p></div>`;
+    h = `<h2>Die Katzenschule</h2><p class="q">Hilf Kiki, einer KI beizubringen, was eine Katze ist. Such genau <strong>4 Lernbilder</strong> aus.</p>` +
+      (ue.fort ? "" : `<p class="small">Tipp: Die KI lernt nur aus deinen Bildern. Was haben alle Katzen gemeinsam, und was ist bei jeder anders?</p>`) +
+      `<div class="ukarten">${karten}</div>${rueck}` +
+      (fb ? (kk.ok ? weiter() : `<div class="row"><button class="btn" id="ueNochmal">Nochmal versuchen</button><button class="btn alt" id="ueNext">Weiter</button></div>`)
+        : `<div class="row"><button class="btn" id="uePruef" ${ue.karten.length === 4 ? "" : "disabled"}>Fertig, KI trainieren!</button></div>`);
+    box().innerHTML = kopf + h;
+    $$("[data-k]").forEach(b => b.onclick = () => { const k = b.dataset.k; ue.karten = ue.karten.includes(k) ? ue.karten.filter(x => x !== k) : (ue.karten.length < 4 ? ue.karten.concat(k) : ue.karten); renderUe(); });
+    const pr = $("#uePruef"); if (pr) pr.onclick = () => { ue.kartenFb = true; ue.kartenVersuche++; renderUe(); };
+    const no = $("#ueNochmal"); if (no) no.onclick = () => { ue.kartenFb = false; ue.karten = []; renderUe(); };
+    return ueWire();
+  } else if (st === "gesicht") {
+    const O = [["schlecht", "Sie erkennt Kinder schlechter."], ["gleich", "Sie erkennt alle gleich gut."], ["nurkinder", "Sie erkennt nur noch Kinder."]];
+    h = `<h2>Und in echt?</h2><p class="q">Eine Firma trainiert eine Gesichtserkennung fast nur mit Fotos von Erwachsenen. Was könnte passieren?</p>
+      <div class="opts">${O.map(([k, t]) => `<button class="opt${ue.gesicht === k ? (ue.shown ? (k === "schlecht" ? " ok" : " no") : " sel") : (ue.shown && k === "schlecht" ? " ok" : "")}" data-g="${k}" ${ue.shown ? "disabled" : ""}><span>${t}</span></button>`).join("")}</div>` +
+      (ue.shown ? `<div class="fb"><p>Wie in der Katzenschule: Was in den Beispielen fehlt, kann die KI schlecht. Deshalb ist es wichtig, mit welchen Daten eine KI lernt.</p></div>` + weiter()
+        : `<div class="row"><button class="btn" id="ueShow" ${ue.gesicht ? "" : "disabled"}>Antwort zeigen</button></div>`);
+    box().innerHTML = kopf + h;
+    $$("[data-g]").forEach(b => b.onclick = () => { ue.gesicht = b.dataset.g; renderUe(); });
+    const sh = $("#ueShow"); if (sh) sh.onclick = () => { ue.shown = true; renderUe(); };
+    return ueWire();
+  } else if (st === "wieder") {
+    if (!ue.wieder.length) { ue.s++; return renderUe(); }
+    const c = CARDS[ue.wieder[ue.wi]];
+    const opts = c.a.map((t, i) => { let cls = "opt"; if (ue.shown) cls += i === c.right ? " ok" : (i === ue.pick ? " no" : ""); else if (i === ue.pick) cls += " sel"; return `<button class="${cls}" data-w="${i}" ${ue.shown ? "disabled" : ""}><span class="abc">${"ABC"[i]}</span><span>${esc(t)}</span></button>`; }).join("");
+    h = `<h2>Noch einmal: ${esc(c.title)}</h2><p class="small">Diese Frage aus der Blitzrunde schauen wir uns zusammen an (${ue.wi + 1} von ${ue.wieder.length}).</p><p class="q">${esc(c.q)}</p><div class="opts">${opts}</div>` +
+      (ue.shown ? `<div class="fb"><p><strong>${ue.pick === c.right ? "Jetzt sitzt es!" : "Auflösung:"}</strong> ${esc(c.why)}</p></div>` + weiter(ue.wi < ue.wieder.length - 1 ? "Nächste Frage" : "Weiter")
+        : `<div class="row"><button class="btn" id="ueShow" ${ue.pick === null ? "disabled" : ""}>Antwort zeigen</button></div>`);
+    box().innerHTML = kopf + h;
+    $$("[data-w]").forEach(b => b.onclick = () => { ue.pick = +b.dataset.w; renderUe(); });
+    const sh = $("#ueShow"); if (sh) sh.onclick = () => { ue.shown = true; ue.wres[ue.wi] = ue.pick === c.right; renderUe(); };
+    const nx = $("#ueNext"); if (nx) nx.onclick = () => { if (ue.wi < ue.wieder.length - 1) { ue.wi++; ue.pick = null; ue.shown = false; renderUe(); window.scrollTo(0, 0); } else ueVor(); };
+    return;
+  } else if (st === "echt") {
+    const opts = UE_TEXTE.map((t, i) => `<button class="opt${ue.echt === i ? " sel" : ""}${ue.shown ? " ok" : ""}" data-e="${i}" ${ue.shown ? "disabled" : ""}><span class="abc">${"ABC"[i]}</span><span>${esc(t)}</span></button>`).join("");
+    h = `<h2>Echt oder KI?</h2><p class="q">Drei Nachrichten von Kindern. <strong>Welche hat eine KI geschrieben?</strong></p><div class="opts">${opts}</div>` +
+      (ue.shown ? `<div class="fb"><p><strong>Erwischt! Alle drei hat eine KI geschrieben.</strong> Auch die mit den Pinguinen und dem kaputten Daumen.</p><p>Man sieht es einem Text nicht sicher an. Bei Bildern, Videos und Stimmen ist es genauso. Was hilft: Woher kommt es? Wer hat es geschickt?</p></div>` + weiter()
+        : `<div class="row"><button class="btn" id="ueShow" ${ue.echt === null ? "disabled" : ""}>Auflösung</button></div>`);
+    box().innerHTML = kopf + h;
+    $$("[data-e]").forEach(b => b.onclick = () => { ue.echt = +b.dataset.e; renderUe(); });
+    const sh = $("#ueShow"); if (sh) sh.onclick = () => { ue.shown = true; renderUe(); };
+    return ueWire();
+  } else if (st === "stimme" || st === "woher") {
+    const L = st === "stimme" ? UE_STIMME : UE_WOHER, key = st, gut = st === "stimme" ? "anrufen" : "b";
+    const titel = st === "stimme" ? "Die Sprachnachricht" : "Woher weißt du das?";
+    const frage = st === "stimme" ? "Du bekommst eine Sprachnachricht. Die Stimme klingt genau wie deine Tante: <strong>„Hey, ich hab mein Handy verloren! Schick mir bitte schnell den Code, der gleich auf Mamas Handy ankommt.“</strong> Was machst du?"
+      : "Jemand fragt eine KI: <strong>„Woher weißt du, dass Pinguine nicht fliegen können?“</strong> Welche Antwort kann stimmen?";
+    const opts = L.map(([k, t]) => { let cls = "opt"; if (ue.shown) cls += k === gut ? " ok" : (k === ue[key] ? " no" : ""); else if (k === ue[key]) cls += " sel"; return `<button class="${cls}" data-x="${k}" ${ue.shown ? "disabled" : ""}><span>${esc(t)}</span></button>`; }).join("");
+    const fb = ue.shown ? L.find(([k]) => k === ue[key])[2] : "";
+    h = `<h2>${titel}</h2><p class="q">${frage}</p><div class="opts">${opts}</div>` +
+      (ue.shown ? `<div class="fb"><p>${esc(fb)}</p></div>` + weiter() : `<div class="row"><button class="btn" id="ueShow" ${ue[key] ? "" : "disabled"}>Antwort zeigen</button></div>`);
+    box().innerHTML = kopf + h;
+    $$("[data-x]").forEach(b => b.onclick = () => { ue[key] = b.dataset.x; renderUe(); });
+    const sh = $("#ueShow"); if (sh) sh.onclick = () => { ue.shown = true; renderUe(); };
+    return ueWire();
+  } else if (st === "nachweis") {
+    if (ue.fort) {
+      h = `<h2>Dein Profi-Satz</h2><div class="bubble"><div class="kiki mini">${SVG.staunt}</div><p>Erklär mir in zwei Sätzen: Was kann eine KI gut, und was kann sie nicht?</p></div>
+        <textarea id="ueText" rows="4" maxlength="400" placeholder="Eine KI kann gut … Aber sie kann nicht …">${esc(ue.text)}</textarea>${mic}
+        <p class="small">Tipp: Denk an Raten, Fehler und Fälschen.</p>` + weiter("Fertig", ue.text.trim().length >= 25);
+      box().innerHTML = kopf + h;
+      const t = $("#ueText"); t.oninput = () => { ue.text = t.value; $("#ueNext").disabled = ue.text.trim().length < 25; };
+      return ueWire();
+    }
+    const alleRichtig = UE_LUECKE.every((L, i) => ue.luecke[i] === L.richtig);
+    h = `<h2>Dein Merksatz</h2><p class="q">Bau den Satz richtig zusammen.</p>` + UE_LUECKE.map((L, i) => `<p class="lbl">${esc(L.satz)}</p><div class="opts">${L.opts.map(([k, t]) => { let cls = "opt"; if (ue.lueckeGeprueft) cls += k === L.richtig ? (ue.luecke[i] === k ? " ok" : "") : (ue.luecke[i] === k ? " no" : ""); else if (ue.luecke[i] === k) cls += " sel"; return `<button class="${cls}" data-l="${i}:${k}"><span>${esc(t)}</span></button>`; }).join("")}</div>`).join("") +
+      (ue.lueckeGeprueft && !alleRichtig ? `<div class="fb"><p>Nicht ganz. Eine KI macht schnell Texte und Bilder, aber sie rät nur und kann sich irren, ohne es zu merken. Tipp noch einmal an.</p></div>` : "") +
+      (ue.lueckeGeprueft && alleRichtig ? weiter("Fertig") : `<div class="row"><button class="btn" id="uePruef" ${ue.luecke.every(Boolean) ? "" : "disabled"}>Prüfen</button></div>`);
+    box().innerHTML = kopf + h;
+    $$("[data-l]").forEach(b => b.onclick = () => { const [i, k] = b.dataset.l.split(":"); ue.luecke[+i] = k; ue.lueckeGeprueft = false; renderUe(); });
+    const pr = $("#uePruef"); if (pr) pr.onclick = () => { ue.lueckeGeprueft = true; renderUe(); };
+    return ueWire();
+  } else if (st === "ende") {
+    const status = WS ? (ue.gesendet ? `<p class="small">Dein Ergebnis ist angekommen.</p>` : ue.sendFehler ? `<p class="errp">Das Ergebnis kam nicht an. <button class="link" id="ueRetry">Nochmal senden</button></p>` : `<p class="small">Wird gesendet …</p>`) : "";
+    h = `<div class="steck"><div class="kiki">${SVG.jubelt}</div><div><p class="small">Übungsstunde 1 von 6 geschafft</p><h2>Wie tickt eine KI?</h2><p><strong>Merksatz:</strong> Eine KI weiß nichts, sie rät sehr gut. Deshalb kann sie sich irren, und deshalb kann man mit ihr auch fälschen.</p></div></div>
+      <h3>Das hast du heute gelernt</h3><ul><li>Eine KI schreibt Wort für Wort das Wahrscheinlichste, nicht unbedingt das Richtige.</li><li>Sie lernt nur aus ihren Beispielen. Sind die einseitig, lernt sie Quatsch.</li><li>Texte, Bilder und Stimmen können gefälscht sein. Prüf, woher etwas kommt.</li></ul>${status}
+      <div class="row">${MALL || WS ? `<button class="btn" id="ueReset">Für das nächste Kind zurücksetzen</button>` : `<a class="btn" href="#start-preise">So geht's weiter zum Führerschein</a><button class="link" id="ueReset">Check noch einmal machen</button>`}</div>`;
+    box().innerHTML = h;
+    const rs = $("#ueReset"); if (rs) rs.onclick = () => { ue = null; resetCheck(); if (MALL) location.hash = "#start"; else render(); window.scrollTo(0, 0); };
+    const rt = $("#ueRetry"); if (rt) rt.onclick = () => { ue.sendFehler = false; renderUe(); ueSenden(); };
+    return;
+  }
+  box().innerHTML = kopf + h;
+  ueWire();
+}
+function ueVor() {
+  ue.s++; ue.pick = null; ue.shown = false;
+  if (ue.steps[ue.s] === "ende") { track("uebung1_fertig"); ueSenden(); }
+  renderUe(); window.scrollTo(0, 0);
+}
+function ueWire() { const nx = $("#ueNext"); if (nx) nx.onclick = ueVor; }
 
 /* ---------- Termine im Lab (kommen automatisch von tomorrowminds.de) ---------- */
 let termineGeladen = false;
